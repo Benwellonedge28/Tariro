@@ -21,3 +21,6 @@ pub use knowledge_graph::KnowledgeGraph;
 pub use logic::LogicEngine;
 pub use mind::TariroMind;
 pub use reasoning::ReasoningEngine;
+pub mod advanced_rag_module;
+pub mod common_sense_reasoning;
+pub mod formal_verification;

@@ -899,3 +899,15 @@ mod tests {
         assert!(!decision.chosen_option.is_empty());
     }
 }
+pub mod adversarial_defense;
+pub mod agi_meta_goals;
+pub mod compliance_framework;
+pub mod constitutional_ai;
+pub mod explainability;
+pub mod interruptibility;
+pub mod moral_reasoning;
+pub mod privacy_preservation;
+pub mod safety_constraints;
+pub mod shutdown_mechanism;
+pub mod tool_use;
+pub mod value_alignment;

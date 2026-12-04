@@ -28,7 +28,7 @@
 //! # Example
 //!
 //! ```rust
-//! use tariro_agi_core::scaling::{CapabilityProfile, ResourceAwareLoader};
+//! use tariro::scaling::{CapabilityProfile, ResourceAwareLoader};
 //!
 //! // Detect device capabilities
 //! let profile = CapabilityProfile::detect();

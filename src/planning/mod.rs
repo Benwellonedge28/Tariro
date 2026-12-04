@@ -1408,3 +1408,7 @@ mod plan_tests {
         assert_eq!(actions, vec!["action1", "action2"]);
     }
 }
+pub mod executive_function;
+pub mod goal_generation;
+pub mod htn_planning;
+pub mod mcts_planning;

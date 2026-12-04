@@ -136,3 +136,9 @@ impl CognitiveMechanism for AutonomousMetaLearning {
         Ok(())
     }
 }
+pub mod agi_cloning;
+pub mod causal_learning;
+pub mod cognitive_learning;
+pub mod continuous_learning;
+pub mod few_shot_learning;
+pub mod self_supervised_learning;

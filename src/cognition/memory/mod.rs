@@ -1453,3 +1453,8 @@ impl std::fmt::Display for MemoryError {
 }
 
 impl std::error::Error for MemoryError {}
+
+pub mod episodic_memory;
+pub mod semantic_memory;
+pub mod unified_memory;
+pub mod working_memory;

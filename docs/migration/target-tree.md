@@ -30,6 +30,16 @@ instead of one unit.
 
 ## 2. The tree as it stands
 
+> **Superseded.** The numbers below were measured from the files on disk. When
+> the restructure started, rustc's dependency file — the authoritative list of
+> the sources a compilation actually reads — was compared against the tree, and
+> it changed the picture: of 3,068 `.rs` files under `src/`, only **275** are
+> part of the build. The other 2,793 were never declared by any `mod`, so they
+> had never been type-checked or tested. They now live in `unbuilt/`.
+>
+> Of the 274 `*_engine.rs` files at the crate root, only **22** were compiled.
+> See [execution-log.md](execution-log.md) for what that changed.
+
 Measured on `main` at `90e2c878`:
 
 | | count |

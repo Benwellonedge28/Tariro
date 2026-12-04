@@ -12,9 +12,14 @@ pub mod prelude {
 }
 
 // ============================================================================
+// Core - primitives, configuration and shared utilities
+// ============================================================================
+pub mod core;
+
+// ============================================================================
 // Utility Modules
 // ============================================================================
-pub mod serde_utils;
+pub use crate::core::serde_utils;
 
 // ============================================================================
 // Core Framework Modules
@@ -32,14 +37,24 @@ pub mod runtime;
 pub mod sandbox;
 
 // ============================================================================
+// IO - database, telemetry, event bus and deployment
+// ============================================================================
+pub mod io;
+
+// ============================================================================
+// Security - threat detection, trusted execution and attestation
+// ============================================================================
+pub mod security;
+
+// ============================================================================
 // System Support Modules
 // ============================================================================
-pub mod config;
-pub mod database;
-pub mod deployment;
-pub mod event_bus;
-pub mod quantum_security;
-pub mod telemetry;
+pub use crate::core::config;
+pub use crate::io::database;
+pub use crate::io::deployment;
+pub use crate::io::event_bus;
+pub use crate::io::telemetry;
+pub use crate::security::quantum_security;
 
 // ============================================================================
 // Autonomy & Self-Modification
@@ -85,7 +100,7 @@ pub mod cognition;
 // ============================================================================
 // Memory Systems (Episodic, Semantic, Procedural)
 // ============================================================================
-pub mod memory;
+pub use crate::cognition::memory;
 
 // ============================================================================
 // Perception Module (Text Input Processing)
@@ -110,7 +125,7 @@ pub mod attention;
 // ============================================================================
 // Cognitive Learning (Analogical/Conceptual/RL)
 // ============================================================================
-pub mod cognitive_learning;
+pub use crate::learning::cognitive_learning;
 
 // ============================================================================
 // Creativity Engine (Divergent/Convergent Thinking)
@@ -142,121 +157,140 @@ pub mod embodied;
 // ============================================================================
 
 // Core engines - alphabetical order
-pub mod aadps_engine;
-pub mod aamgi_engine;
-pub mod aammcg_engine;
-pub mod aasoe_engine;
-pub mod aawopm_engine;
-pub mod acp_engine;
-pub mod acre_engine;
-pub mod acsa_engine;
-pub mod acsmo_engine;
-pub mod adaptive_crypto_primitives;
-pub mod adaptive_optimization_engine;
-pub mod adaptive_qml_deployment;
-pub mod adaptive_trust_pki;
-pub mod addmm_engine;
-pub mod admc_engine;
-pub mod admin;
-pub mod admin_chatbot;
-pub mod admin_omniversal_control;
-pub mod advanced_rag_module;
-pub mod aeai_engine;
-pub mod aedmcr_engine;
-pub mod aerc_engine;
-pub mod aevas_engine;
-pub mod afmo_engine;
-pub mod agcae_engine;
-pub mod agi_cloning;
-pub mod agi_core;
-pub mod agi_meta_goals;
-pub mod agi_project_manager;
-pub mod agi_replication;
-pub mod agi_swarm;
-pub mod agita_engine;
+// ============================================================================
+// Engines - the generated capability engines
+// ============================================================================
+pub mod engines;
+
+pub use crate::engines::aadps_engine;
+pub use crate::engines::aamgi_engine;
+pub use crate::engines::aammcg_engine;
+pub use crate::engines::aasoe_engine;
+pub use crate::engines::aawopm_engine;
+pub use crate::engines::acp_engine;
+pub use crate::engines::acre_engine;
+pub use crate::engines::acsa_engine;
+pub use crate::engines::acsmo_engine;
+pub use crate::engines::adaptive_optimization_engine;
+pub use crate::engines::addmm_engine;
+pub use crate::engines::admc_engine;
+pub use crate::io::adaptive_qml_deployment;
+pub use crate::security::adaptive_crypto_primitives;
+pub use crate::security::adaptive_trust_pki;
+// ============================================================================
+// Interfaces - administration surfaces
+// ============================================================================
+pub mod interfaces;
+
+pub use crate::engines::aeai_engine;
+pub use crate::engines::aedmcr_engine;
+pub use crate::engines::aerc_engine;
+pub use crate::engines::aevas_engine;
+pub use crate::engines::afmo_engine;
+pub use crate::engines::agcae_engine;
+pub use crate::interfaces::admin;
+pub use crate::interfaces::admin_chatbot;
+pub use crate::interfaces::admin_omniversal_control;
+pub use crate::knowledge::advanced_rag_module;
+pub use crate::learning::agi_cloning;
+// ============================================================================
+// Agency - goal-directed behaviour, autonomy, governance and policy
+// ============================================================================
+pub mod agency;
+
+// ============================================================================
+// AGI - the top-level orchestration modules
+// ============================================================================
+pub mod agi;
+
+pub use crate::agency::adversarial_defense;
+pub use crate::agency::agi_meta_goals;
+pub use crate::agency::compliance_framework;
+pub use crate::agency::constitutional_ai;
+pub use crate::agency::explainability;
+pub use crate::agency::interruptibility;
+pub use crate::agency::moral_reasoning;
+pub use crate::agency::privacy_preservation;
+pub use crate::agency::safety_constraints;
+pub use crate::agency::shutdown_mechanism;
+pub use crate::agency::tool_use;
+pub use crate::agency::value_alignment;
+pub use crate::agi::agi_core;
+pub use crate::agi::agi_project_manager;
+pub use crate::agi::agi_replication;
+pub use crate::agi::agi_swarm;
+pub use crate::engines::agita_engine;
 
 // ============================================================================
 // AGI Core Systems
 // ============================================================================
-pub mod agency;
-pub mod causal_reasoning_engine;
-pub mod common_sense_reasoning;
-pub mod consciousness;
-pub mod continuous_learning;
-pub mod deep_language_understanding;
-pub mod emotional_architecture;
-pub mod executive_function;
-pub mod meta_cognition;
-pub mod neural_symbolic_integration;
-pub mod perceptual_processing;
-pub mod unified_memory;
-pub mod world_model;
+pub use crate::cognition::consciousness;
+pub use crate::cognition::deep_language_understanding;
+pub use crate::cognition::emotional_architecture;
+pub use crate::cognition::memory::unified_memory;
+pub use crate::cognition::meta_cognition;
+pub use crate::cognition::neural_symbolic_integration;
+pub use crate::cognition::perceptual_processing;
+pub use crate::cognition::world_model;
+pub use crate::engines::causal_reasoning_engine;
+pub use crate::knowledge::common_sense_reasoning;
+pub use crate::learning::continuous_learning;
+pub use crate::planning::executive_function;
 
 // ============================================================================
 // Safety & Alignment Modules
 // ============================================================================
-pub mod constitutional_ai;
-pub mod interruptibility;
-pub mod safety_constraints;
-pub mod shutdown_mechanism;
-pub mod value_alignment;
 
 // ============================================================================
 // Autonomy & Agency Modules
 // ============================================================================
-pub mod goal_generation;
-pub mod intrinsic_motivation;
-pub mod tool_use;
+pub use crate::cognition::intrinsic_motivation;
+pub use crate::planning::goal_generation;
 
 // ============================================================================
 // Ethics & Explainability Modules
 // ============================================================================
-pub mod explainability;
-pub mod moral_reasoning;
-pub mod privacy_preservation;
 
 // ============================================================================
 // Verification Modules
 // ============================================================================
-pub mod formal_verification;
+pub use crate::knowledge::formal_verification;
 
 // ============================================================================
 // Advanced Memory Modules
 // ============================================================================
-pub mod episodic_memory;
-pub mod semantic_memory;
-pub mod working_memory;
+pub use crate::cognition::memory::episodic_memory;
+pub use crate::cognition::memory::semantic_memory;
+pub use crate::cognition::memory::working_memory;
 
 // ============================================================================
 // Advanced Planning Modules
 // ============================================================================
-pub mod counterfactual_reasoning;
-pub mod htn_planning;
-pub mod mcts_planning;
+pub use crate::cognition::counterfactual_reasoning;
+pub use crate::planning::htn_planning;
+pub use crate::planning::mcts_planning;
 
 // ============================================================================
 // Advanced Learning Modules
 // ============================================================================
-pub mod causal_learning;
-pub mod few_shot_learning;
-pub mod self_supervised_learning;
+pub use crate::learning::causal_learning;
+pub use crate::learning::few_shot_learning;
+pub use crate::learning::self_supervised_learning;
 
 // ============================================================================
 // Consciousness & Social Cognition
 // ============================================================================
-pub mod consciousness_engine;
-pub mod creativity_engine;
-pub mod theory_of_mind;
+pub use crate::cognition::theory_of_mind;
+pub use crate::engines::consciousness_engine;
+pub use crate::engines::creativity_engine;
 
 // ============================================================================
 // Security & Sovereignty Modules
 // ============================================================================
-pub mod adversarial_defense;
-pub mod compliance_framework;
-pub mod local_inference;
-pub mod model_quantization;
-pub mod trusted_execution;
-pub mod zero_trust;
+pub use crate::security::local_inference;
+pub use crate::security::model_quantization;
+pub use crate::security::trusted_execution;
+pub use crate::security::zero_trust;
 
 // ============================================================================
 // Version and Constants
