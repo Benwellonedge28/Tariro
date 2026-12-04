@@ -234,6 +234,14 @@ impl TelemetryLogger {
         TelemetryLogger { sender }
     }
 
+    /// Creates a `TelemetryLogger` that forwards entries to an existing channel.
+    ///
+    /// Unlike [`TelemetryLogger::new`], the receiver stays with the caller. That
+    /// is what makes the logger observable, and therefore testable.
+    pub fn with_sender(sender: mpsc::Sender<TelemetryLogEntry>) -> Self {
+        TelemetryLogger { sender }
+    }
+
     /// Check if logger is initialized (sender exists)
     pub fn is_initialized(&self) -> bool {
         !self.sender.is_closed()

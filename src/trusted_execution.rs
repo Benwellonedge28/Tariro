@@ -474,6 +474,21 @@ pub struct TEEConfig {
     pub memory_limit_mb: usize,
 }
 
+impl Default for TEEConfig {
+    /// Intel SGX with attestation reported but not enforced, and a 64 MB enclave.
+    fn default() -> Self {
+        Self {
+            tee_type: TEEType::IntelSGX,
+            enable_attestation: true,
+            require_attestation: false,
+            enable_secure_storage: true,
+            enable_key_management: true,
+            sealing_policy: SealType::MRENCLAVE,
+            memory_limit_mb: 64,
+        }
+    }
+}
+
 // ============================================================================
 // Implementation
 // ============================================================================

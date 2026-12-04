@@ -196,7 +196,7 @@ impl Supercompiler {
     fn build_residual(&self, driving_result: &DrivingResult) -> Function {
         let mut residual = Function { name: "supercompiled".to_string(), ..Default::default() };
 
-        let mut block = BasicBlock { name: "entry".to_string(), ..Default::default() };
+        let mut block = BasicBlock { name: Some("entry".to_string()), ..Default::default() };
         block.instructions = driving_result.residual_instructions.clone();
         residual.body.push(block);
 

@@ -1428,8 +1428,13 @@ mod tests {
                     Span::default(),
                 )))],
                 span: Span::default(),
+                doc: None,
+                visibility: Visibility::Private,
+                is_async: false,
+                ternary: false,
+                generics: Vec::new(),
             })],
-            span: Span::default(),
+            spans: std::collections::HashMap::new(),
         };
 
         codegen.generate(&program).unwrap();

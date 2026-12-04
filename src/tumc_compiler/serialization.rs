@@ -82,20 +82,20 @@ pub trait Deserializer: Sized {
     fn deserialize<T: Deserialize<Self>>(self) -> Result<T, SerialError>;
 
     /// Deserialize a boolean
-    fn deserialize_bool(self) -> Result<bool, SerialError>;
+    fn deserialize_bool(&mut self) -> Result<bool, SerialError>;
 
     /// Deserialize integers
-    fn deserialize_i32(self) -> Result<i32, SerialError>;
-    fn deserialize_i64(self) -> Result<i64, SerialError>;
-    fn deserialize_u32(self) -> Result<u32, SerialError>;
-    fn deserialize_u64(self) -> Result<u64, SerialError>;
+    fn deserialize_i32(&mut self) -> Result<i32, SerialError>;
+    fn deserialize_i64(&mut self) -> Result<i64, SerialError>;
+    fn deserialize_u32(&mut self) -> Result<u32, SerialError>;
+    fn deserialize_u64(&mut self) -> Result<u64, SerialError>;
 
     /// Deserialize floats
-    fn deserialize_f32(self) -> Result<f32, SerialError>;
-    fn deserialize_f64(self) -> Result<f64, SerialError>;
+    fn deserialize_f32(&mut self) -> Result<f32, SerialError>;
+    fn deserialize_f64(&mut self) -> Result<f64, SerialError>;
 
     /// Deserialize string
-    fn deserialize_str(self) -> Result<String, SerialError>;
+    fn deserialize_str(&mut self) -> Result<String, SerialError>;
 
     /// Deserialize sequence
     fn deserialize_seq(self) -> Result<SeqDeserializer<Self>, SerialError>;
@@ -284,42 +284,42 @@ impl Deserializer for BinaryDeserializer {
         T::deserialize(self)
     }
 
-    fn deserialize_bool(mut self) -> Result<bool, SerialError> {
+    fn deserialize_bool(&mut self) -> Result<bool, SerialError> {
         let bytes = self.read_bytes(1)?;
         Ok(bytes[0] != 0)
     }
 
-    fn deserialize_i32(mut self) -> Result<i32, SerialError> {
+    fn deserialize_i32(&mut self) -> Result<i32, SerialError> {
         let bytes = self.read_bytes(4)?;
         Ok(i32::from_le_bytes(bytes.try_into().unwrap()))
     }
 
-    fn deserialize_i64(mut self) -> Result<i64, SerialError> {
+    fn deserialize_i64(&mut self) -> Result<i64, SerialError> {
         let bytes = self.read_bytes(8)?;
         Ok(i64::from_le_bytes(bytes.try_into().unwrap()))
     }
 
-    fn deserialize_u32(mut self) -> Result<u32, SerialError> {
+    fn deserialize_u32(&mut self) -> Result<u32, SerialError> {
         let bytes = self.read_bytes(4)?;
         Ok(u32::from_le_bytes(bytes.try_into().unwrap()))
     }
 
-    fn deserialize_u64(mut self) -> Result<u64, SerialError> {
+    fn deserialize_u64(&mut self) -> Result<u64, SerialError> {
         let bytes = self.read_bytes(8)?;
         Ok(u64::from_le_bytes(bytes.try_into().unwrap()))
     }
 
-    fn deserialize_f32(mut self) -> Result<f32, SerialError> {
+    fn deserialize_f32(&mut self) -> Result<f32, SerialError> {
         let bytes = self.read_bytes(4)?;
         Ok(f32::from_le_bytes(bytes.try_into().unwrap()))
     }
 
-    fn deserialize_f64(mut self) -> Result<f64, SerialError> {
+    fn deserialize_f64(&mut self) -> Result<f64, SerialError> {
         let bytes = self.read_bytes(8)?;
         Ok(f64::from_le_bytes(bytes.try_into().unwrap()))
     }
 
-    fn deserialize_str(mut self) -> Result<String, SerialError> {
+    fn deserialize_str(&mut self) -> Result<String, SerialError> {
         let length_bytes = self.read_bytes(4)?;
         let len = u32::from_le_bytes(length_bytes.try_into().unwrap()) as usize;
         let bytes = self.read_bytes(len)?;
@@ -520,36 +520,34 @@ impl Deserializer for JsonDeserializer {
         T::deserialize(self)
     }
 
-    fn deserialize_bool(self) -> Result<bool, SerialError> {
-        let mut d = self;
-        d.skip_ws();
+    fn deserialize_bool(&mut self) -> Result<bool, SerialError> {
+        self.skip_ws();
 
-        let remaining: String = d.input[d.position..].iter().take(5).collect();
+        let remaining: String = self.input[self.position..].iter().take(5).collect();
         if remaining.starts_with("true") {
-            d.position += 4;
+            self.position += 4;
             Ok(true)
         } else if remaining.starts_with("false") {
-            d.position += 5;
+            self.position += 5;
             Ok(false)
         } else {
             Err(SerialError::InvalidType)
         }
     }
 
-    fn deserialize_str(self) -> Result<String, SerialError> {
-        let mut d = self;
-        d.skip_ws();
+    fn deserialize_str(&mut self) -> Result<String, SerialError> {
+        self.skip_ws();
 
-        if d.next() != Some('"') {
+        if self.next() != Some('"') {
             return Err(SerialError::InvalidType);
         }
 
         let mut result = String::new();
-        while let Some(c) = d.next() {
+        while let Some(c) = self.next() {
             match c {
                 '"' => return Ok(result),
                 '\\' => {
-                    if let Some(escaped) = d.next() {
+                    if let Some(escaped) = self.next() {
                         match escaped {
                             '"' => result.push('"'),
                             '\\' => result.push('\\'),
@@ -560,7 +558,7 @@ impl Deserializer for JsonDeserializer {
                                 // Unicode escape
                                 let mut hex = String::new();
                                 for _ in 0..4 {
-                                    if let Some(h) = d.next() {
+                                    if let Some(h) = self.next() {
                                         hex.push(h);
                                     }
                                 }
@@ -601,37 +599,37 @@ impl Deserializer for JsonDeserializer {
         Ok(MapDeserializer { data: d })
     }
 
-    fn deserialize_i32(self) -> Result<i32, SerialError> {
+    fn deserialize_i32(&mut self) -> Result<i32, SerialError> {
         self.deserialize_str()?
             .parse()
             .map_err(|_| SerialError::InvalidType)
     }
 
-    fn deserialize_i64(self) -> Result<i64, SerialError> {
+    fn deserialize_i64(&mut self) -> Result<i64, SerialError> {
         self.deserialize_str()?
             .parse()
             .map_err(|_| SerialError::InvalidType)
     }
 
-    fn deserialize_u32(self) -> Result<u32, SerialError> {
+    fn deserialize_u32(&mut self) -> Result<u32, SerialError> {
         self.deserialize_str()?
             .parse()
             .map_err(|_| SerialError::InvalidType)
     }
 
-    fn deserialize_u64(self) -> Result<u64, SerialError> {
+    fn deserialize_u64(&mut self) -> Result<u64, SerialError> {
         self.deserialize_str()?
             .parse()
             .map_err(|_| SerialError::InvalidType)
     }
 
-    fn deserialize_f32(self) -> Result<f32, SerialError> {
+    fn deserialize_f32(&mut self) -> Result<f32, SerialError> {
         self.deserialize_str()?
             .parse()
             .map_err(|_| SerialError::InvalidType)
     }
 
-    fn deserialize_f64(self) -> Result<f64, SerialError> {
+    fn deserialize_f64(&mut self) -> Result<f64, SerialError> {
         self.deserialize_str()?
             .parse()
             .map_err(|_| SerialError::InvalidType)
@@ -649,7 +647,7 @@ impl<S: Serializer> Serialize<S> for i32 {
 }
 
 impl<D: Deserializer> Deserialize<D> for i32 {
-    fn deserialize(deserializer: D) -> Result<Self, SerialError> {
+    fn deserialize(mut deserializer: D) -> Result<Self, SerialError> {
         deserializer.deserialize_i32()
     }
 }
@@ -661,7 +659,7 @@ impl<S: Serializer> Serialize<S> for String {
 }
 
 impl<D: Deserializer> Deserialize<D> for String {
-    fn deserialize(deserializer: D) -> Result<Self, SerialError> {
+    fn deserialize(mut deserializer: D) -> Result<Self, SerialError> {
         deserializer.deserialize_str()
     }
 }

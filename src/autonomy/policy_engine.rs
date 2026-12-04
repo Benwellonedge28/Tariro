@@ -404,90 +404,15 @@ mod tests {
     use std::sync::Arc;
     use tokio::sync::mpsc;
 
-    // Mock DatabaseService
-    struct MockDbService {
-        policies: StdMutex<HashMap<String, AutonomyPolicy>>,
-    }
-
-    #[async_trait]
-    impl DatabaseService for MockDbService {
-        async fn new(_db_uri: &str, _db_name: &str) -> Result<Self, String> {
-            Ok(MockDbService { policies: StdMutex::new(HashMap::new()) })
-        }
-        async fn create<T: crate::database::DbEntity + Debug + Send>(
-            &self,
-            entity: &mut T,
-        ) -> Result<String, String> {
-            let policy = (entity as &dyn std::any::Any)
-                .downcast_ref::<AutonomyPolicy>()
-                .unwrap()
-                .clone();
-            let id = policy
-                .id
-                .clone()
-                .unwrap_or_else(|| Uuid::new_v4().to_string());
-            self.policies.lock().unwrap().insert(id.clone(), policy);
-            Ok(id)
-        }
-        async fn read<T: crate::database::DbEntity + Debug>(
-            &self,
-            id: &str,
-        ) -> Result<Option<T>, String> {
-            if let Some(policy) = self.policies.lock().unwrap().get(id) {
-                let boxed: Box<dyn std::any::Any> = Box::new(policy.clone());
-                Ok(Some(*boxed.downcast::<T>().unwrap()))
-            } else {
-                Ok(None)
-            }
-        }
-        async fn update<T: crate::database::DbEntity + Debug>(
-            &self,
-            id: &str,
-            new_data: &T,
-        ) -> Result<(), String> {
-            let mut policies = self.policies.lock().unwrap();
-            if let Some(policy) = policies.get_mut(id) {
-                *policy = (new_data as &dyn std::any::Any)
-                    .downcast_ref::<AutonomyPolicy>()
-                    .unwrap()
-                    .clone();
-                Ok(())
-            } else {
-                Err(format!("Policy {} not found in mock DB", id))
-            }
-        }
-        async fn delete<T: crate::database::DbEntity + Debug>(
-            &self,
-            id: &str,
-        ) -> Result<(), String> {
-            self.policies.lock().unwrap().remove(id);
-            Ok(())
-        }
-        async fn list<T: crate::database::DbEntity + Debug>(&self) -> Result<Vec<T>, String> {
-            let policies_vec: Vec<T> = self
-                .policies
-                .lock()
-                .unwrap()
-                .values()
-                .cloned()
-                .map(|p| {
-                    let boxed: Box<dyn std::any::Any> = Box::new(p);
-                    *boxed.downcast::<T>().unwrap()
-                })
-                .collect();
-            Ok(policies_vec)
-        }
-    }
-
     fn setup_services() -> (
         AutonomyPolicyEngine,
         mpsc::Receiver<TelemetryEvent>,
-        Arc<MockDbService>,
+        Arc<DatabaseService>,
     ) {
         let config = AGIConfig::default();
         let (tx, rx) = mpsc::channel(10);
-        let telemetry_logger = TelemetryLogger::new(tx);
-        let db_service = Arc::new(MockDbService::new("", "").unwrap());
+        let telemetry_logger = TelemetryLogger::with_sender(tx);
+        let db_service = Arc::new(DatabaseService::new_in_memory());
         (
             AutonomyPolicyEngine::new(config, telemetry_logger, db_service.clone()),
             rx,

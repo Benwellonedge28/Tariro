@@ -265,21 +265,44 @@ impl ReferenceProcessor {
         }
     }
 
+    /// Record a pointer the collector discovered as a candidate reference.
+    ///
+    /// Discovered pointers are matched against the callbacks registered with
+    /// [`ReferenceProcessor::add_reference`] when the references are processed.
+    pub fn add_discovered(&self, ptr: *mut u8) {
+        if let Ok(mut discovered) = self.discovered.lock() {
+            discovered.push(ptr);
+        }
+    }
+
     /// Process discovered references
     pub fn process_references(&self, is_alive: fn(*mut u8) -> bool) {
         if self.processing.swap(true, Ordering::SeqCst) {
             return;
         }
 
-        if let Ok(discovered) = self.discovered.lock() {
-            for &ptr in discovered.iter() {
-                if !is_alive(ptr) {
-                    // Reference is not live, enqueue for finalization
-                    if let Ok(queue) = self.queue.lock() {
-                        // Find callback and call it
-                        let _ = queue;
-                    }
+        // Take the pointers discovered since the last cycle.
+        let discovered: Vec<*mut u8> = match self.discovered.lock() {
+            Ok(mut discovered) => std::mem::take(&mut *discovered),
+            Err(_) => Vec::new(),
+        };
+
+        for ptr in discovered {
+            if is_alive(ptr) {
+                continue;
+            }
+
+            // Reference is not live: find its finalizer and run it.
+            let callback = match self.queue.lock() {
+                Ok(mut queue) => {
+                    let index = queue.iter().position(|(registered, _)| *registered == ptr);
+                    index.map(|index| queue.remove(index).1)
                 }
+                Err(_) => None,
+            };
+
+            if let Some(callback) = callback {
+                callback(ptr);
             }
         }
 

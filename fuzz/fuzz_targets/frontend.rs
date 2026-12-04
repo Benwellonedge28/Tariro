@@ -7,9 +7,9 @@
 //! syntax errors are expected and ignored.
 
 use libfuzzer_sys::fuzz_target;
-use tariro_agi_core::tumc_compiler::lang_go::GoParser;
-use tariro_agi_core::tumc_compiler::lang_python::PythonParser;
-use tariro_agi_core::tumc_compiler::lang_typescript::TypeScriptParser;
+use tariro::tumc_compiler::lang_go::GoParser;
+use tariro::tumc_compiler::lang_python::PythonParser;
+use tariro::tumc_compiler::lang_typescript::TypeScriptParser;
 
 fuzz_target!(|data: &[u8]| {
     let Ok(source) = std::str::from_utf8(data) else {

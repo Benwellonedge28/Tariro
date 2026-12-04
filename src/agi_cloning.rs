@@ -55,7 +55,7 @@ pub enum CloudProvider {
 }
 
 /// Current status of a cloning operation.
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub enum CloningStatus {
     Pending,
     ResourceProvisioning,

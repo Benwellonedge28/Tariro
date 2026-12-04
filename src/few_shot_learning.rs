@@ -667,7 +667,7 @@ mod tests {
 
     #[test]
     fn test_prototypical_networks() {
-        let proto = PrototypicalNetworks::new(10, 20);
+        let mut proto = PrototypicalNetworks::new(10, 20);
 
         let embeddings = vec![
             vec![1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],

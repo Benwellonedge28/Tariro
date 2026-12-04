@@ -146,7 +146,7 @@ resolver = "2"
 members = ["tariro_sdk"]
 
 [lib]
-name = "tariro_agi_core"
+name = "tariro"
 path = "src/lib.rs"
 
 [[bin]]

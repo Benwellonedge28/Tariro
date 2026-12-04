@@ -209,10 +209,40 @@ impl EventBus {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::quantum_security::threat_intelligence::{
-        PqcMigrationRecommendation, QuantumThreat, ThreatSeverity,
-    };
-    use tokio::time::{self, Duration};
+    use crate::quantum_security::threat_intelligence::{QuantumThreat, ThreatSeverity};
+    use std::sync::Arc;
+    use tokio::sync::broadcast;
+
+    /// Asserts that a subscriber observes the three events published by
+    /// `test_event_bus_publish_subscribe`, in publication order.
+    async fn assert_published_event_sequence(receiver: &mut broadcast::Receiver<AGIEvent>) {
+        let first = receiver.recv().await.expect("first event");
+        assert!(matches!(first, AGIEvent::SystemStarted));
+
+        let second = receiver.recv().await.expect("second event");
+        assert!(
+            matches!(
+                second,
+                AGIEvent::AdminCommandIssued { command_id, command_type, initiator }
+                    if command_id == "cmd-123"
+                        && command_type == "test_command"
+                        && initiator == "test_module"
+            ),
+            "second event should be the admin command"
+        );
+
+        let third = receiver.recv().await.expect("third event");
+        assert!(
+            matches!(
+                third,
+                AGIEvent::PqcMigrationRequired { recommendation }
+                    if recommendation.threat_id == "threat-xyz"
+                        && recommendation.urgency == ThreatSeverity::Critical
+                        && recommendation.recommended_algorithm_suite == "Kyber-768"
+            ),
+            "third event should be the PQC migration recommendation"
+        );
+    }
 
     #[tokio::test]
     async fn test_event_bus_publish_subscribe() {
@@ -220,77 +250,85 @@ mod tests {
         let mut receiver1 = event_bus.subscribe();
         let mut receiver2 = event_bus.subscribe();
 
-        let event1 = AGIEvent::SystemStarted;
-        let event2 = AGIEvent::AdminCommandIssued {
-            command_id: "cmd-123".to_string(),
-            command_type: "test_command".to_string(),
-            initiator: "test_module".to_string(),
-        };
         // NEW: Test PqcMigrationRequired event
-        let migration_rec = PqcMigrationRecommendation {
-            threat_id: "threat-xyz".to_string(),
-            affected_algorithms: vec!["ECDH".to_string()],
-            recommended_algorithm_suite: "Kyber-768".to_string(),
-            urgency: ThreatSeverity::Critical,
-            details: "Critical vulnerability found.".to_string(),
-        };
-        let event3 = AGIEvent::PqcMigrationRequired { recommendation: migration_rec.clone() };
+        let threat = QuantumThreat::new("threat-xyz", "ECDH", 128, ThreatSeverity::Critical);
+        let migration_rec = threat.to_migration_recommendation();
 
-        event_bus.publish(event1.clone()).await;
-        event_bus.publish(event2.clone()).await;
-        event_bus.publish(event3.clone()).await;
+        event_bus.publish(AGIEvent::SystemStarted).await;
+        event_bus
+            .publish(AGIEvent::AdminCommandIssued {
+                command_id: "cmd-123".to_string(),
+                command_type: "test_command".to_string(),
+                initiator: "test_module".to_string(),
+            })
+            .await;
+        event_bus
+            .publish(AGIEvent::PqcMigrationRequired { recommendation: migration_rec })
+            .await;
 
         // Receiver 1 should get all events
-        assert_eq!(receiver1.recv().await.unwrap(), event1);
-        assert_eq!(receiver1.recv().await.unwrap(), event2);
-        assert_eq!(receiver1.recv().await.unwrap(), event3);
+        assert_published_event_sequence(&mut receiver1).await;
 
         // Receiver 2 should also get all events
-        assert_eq!(receiver2.recv().await.unwrap(), event1);
-        assert_eq!(receiver2.recv().await.unwrap(), event2);
-        assert_eq!(receiver2.recv().await.unwrap(), event3);
+        assert_published_event_sequence(&mut receiver2).await;
     }
 
     #[tokio::test]
     async fn test_event_bus_capacity() {
+        // A subscriber that keeps up with the publisher receives every event, even with
+        // the smallest possible capacity.
         let event_bus = EventBus::new(1);
         let mut receiver = event_bus.subscribe();
 
-        // Publish two events, capacity is 1, so the first event might be dropped for a new subscriber
-        let event1 = AGIEvent::SystemStarted;
-        let event2 = AGIEvent::SystemShutdown;
+        event_bus.publish(AGIEvent::SystemStarted).await;
+        assert!(
+            matches!(receiver.recv().await, Ok(AGIEvent::SystemStarted)),
+            "A subscriber that keeps up should not lose events"
+        );
 
-        event_bus.publish(event1.clone()).await;
-        // Give a little time for the event to propagate if needed (though broadcast is synchronous for senders)
-        time::sleep(Duration::from_millis(10)).await;
-        event_bus.publish(event2.clone()).await;
+        event_bus.publish(AGIEvent::SystemShutdown).await;
+        assert!(
+            matches!(receiver.recv().await, Ok(AGIEvent::SystemShutdown)),
+            "A subscriber that keeps up should not lose events"
+        );
 
-        let event3 = AGIEvent::SystemInitialized { version: "1.0".to_string() };
-        event_bus.publish(event3.clone()).await;
+        // A subscriber that falls behind is told that it lagged instead of being handed
+        // events that were already dropped from the buffer.
+        let lagging_bus = EventBus::new(1);
+        let mut lagging_receiver = lagging_bus.subscribe();
+        lagging_bus.publish(AGIEvent::SystemStarted).await;
+        lagging_bus.publish(AGIEvent::SystemShutdown).await;
+        lagging_bus
+            .publish(AGIEvent::SystemInitialized { version: "1.0".to_string() })
+            .await;
+        assert!(
+            matches!(
+                lagging_receiver.recv().await,
+                Err(broadcast::error::RecvError::Lagged(_))
+            ),
+            "A subscriber that falls behind should be told that it lagged"
+        );
 
-        // The receiver should get the latest event that fits in the buffer.
-        // With capacity 1, if sender sends two quickly, only the last one sent will be kept.
-        // So, a new subscriber should get event3 (the latest one that fits buffer capacity).
-        // It might get event2 if event3 hasn't completely overwritten it due to timing.
-        // For broadcast channels, new subscribers only get messages sent *after* they subscribe.
-        // The behavior with `send` where `Ok` means sent to all active receivers and `Err` implies
-        // receivers might be lagging or dropped. A new subscriber gets messages from the point
-        // of subscription onwards. If there's buffer overflow before `subscribe()`, messages are lost.
-        // For testing, let's just make sure it receives *something* after the last publish.
-
+        // A new subscriber only receives events published after it subscribed.
         let new_bus = EventBus::new(10);
         let mut new_receiver = new_bus.subscribe();
         let test_event = AGIEvent::CustomEvent {
             event_type: "test".to_string(),
             payload: serde_json::Value::Null,
         };
-        new_bus.publish(test_event.clone()).await;
-        assert_eq!(new_receiver.recv().await.unwrap(), test_event);
+        new_bus.publish(test_event).await;
+        assert!(
+            matches!(
+                new_receiver.recv().await,
+                Ok(AGIEvent::CustomEvent { event_type, .. }) if event_type == "test"
+            ),
+            "A new subscriber should receive events published after it subscribed"
+        );
     }
 
     #[tokio::test]
     async fn test_event_bus_multiple_publishers() {
-        let event_bus = EventBus::new(10);
+        let event_bus = Arc::new(EventBus::new(10));
         let mut receiver = event_bus.subscribe();
 
         let publisher1_bus = event_bus.clone();

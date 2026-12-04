@@ -796,10 +796,11 @@ mod tests {
     #[test]
     fn test_memory_stats() {
         let profile = CapabilityProfile::for_edge();
+        let budget = profile.available_memory();
         let loader = ResourceAwareLoader::new(profile);
 
         let stats = loader.memory_stats();
-        assert_eq!(stats.budget, profile.available_memory());
+        assert_eq!(stats.budget, budget);
         assert_eq!(stats.used, 0);
         assert_eq!(stats.available, stats.budget);
     }

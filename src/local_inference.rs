@@ -388,6 +388,22 @@ pub struct InferenceConfig {
     pub compile_mode: CompileMode,
 }
 
+impl Default for InferenceConfig {
+    /// A single-device, eager-mode configuration with the key/value cache on.
+    fn default() -> Self {
+        Self {
+            default_max_tokens: 2048,
+            default_temperature: 0.7,
+            default_batch_size: 1,
+            enable_kv_cache: true,
+            enable_flash_attention: false,
+            tensor_parallel: false,
+            num_tp_ranks: 1,
+            compile_mode: CompileMode::Eager,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CompileMode {
     Eager,

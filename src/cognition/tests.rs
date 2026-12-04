@@ -2,7 +2,6 @@
 //!
 //! Comprehensive tests for consciousness, working memory, world model, motivation, and the cognition engine.
 
-use std::collections::HashMap;
 #[cfg(test)]
 mod consciousness_tests {
     use super::super::consciousness::*;
@@ -17,7 +16,7 @@ mod consciousness_tests {
         let thought = Thought::new(ThoughtContent::Reasoning("Testing reasoning".to_string()));
 
         assert_eq!(thought.focus_level, FocusLevel::Active);
-        assert!(thought.id.is_valid());
+        assert!(thought.id.0.starts_with("thought_"));
     }
 
     #[test]
@@ -101,11 +100,12 @@ mod consciousness_tests {
     #[test]
     fn test_metacognition_creation() {
         let metacog = Metacognition::new();
+        let state = metacog.state();
 
-        assert_eq!(metacog.cognitive_load, 0.0);
-        assert_eq!(metacog.reasoning_confidence, 1.0);
-        assert_eq!(metacog.uncertainty_awareness, 0.5);
-        assert_eq!(metacog.regulation_attempts, 0);
+        assert_eq!(state.cognitive_load, 0.0);
+        assert_eq!(state.reasoning_confidence, 1.0);
+        assert_eq!(state.uncertainty_awareness, 0.5);
+        assert_eq!(state.regulation_attempts, 0);
     }
 
     #[test]
@@ -115,13 +115,13 @@ mod consciousness_tests {
         // Reasoning increases cognitive load
         let reasoning = Thought::new(ThoughtContent::Reasoning("Complex reasoning".to_string()));
         metacog.monitor(&reasoning);
-        assert!(metacog.cognitive_load > 0.0);
+        let load_after_reasoning = metacog.state().cognitive_load;
+        assert!(load_after_reasoning > 0.0);
 
-        // Reset and try perception
-        metacog.cognitive_load = 0.3;
+        // Perceptual thoughts relieve cognitive load
         let perception = Thought::new(ThoughtContent::Perception("See something".to_string()));
         metacog.monitor(&perception);
-        assert!(metacog.cognitive_load < 0.3);
+        assert!(metacog.state().cognitive_load < load_after_reasoning);
     }
 
     #[test]
@@ -129,12 +129,16 @@ mod consciousness_tests {
         let mut metacog = Metacognition::new();
 
         // High cognitive load triggers regulation
-        metacog.cognitive_load = 0.85;
+        for _ in 0..3 {
+            let thought = Thought::new(ThoughtContent::Reasoning("Hard problem".to_string()));
+            metacog.monitor(&thought);
+        }
+        assert!(metacog.state().cognitive_load > 0.8);
         assert!(metacog.needs_regulation());
 
         // Low confidence triggers regulation
-        metacog.cognitive_load = 0.5;
-        metacog.reasoning_confidence = 0.25;
+        let mut metacog = Metacognition::new();
+        metacog.set_reasoning_confidence(0.25);
         assert!(metacog.needs_regulation());
     }
 
@@ -142,13 +146,20 @@ mod consciousness_tests {
     fn test_metacognition_regulate() {
         let mut metacog = Metacognition::new();
 
-        metacog.cognitive_load = 0.9;
-        metacog.reasoning_confidence = 0.3;
+        metacog.set_reasoning_confidence(0.3);
+        for _ in 0..3 {
+            let thought = Thought::new(ThoughtContent::Reasoning("Hard problem".to_string()));
+            metacog.monitor(&thought);
+        }
+        let load_before = metacog.state().cognitive_load;
+        assert!(load_before > 0.8);
+
         metacog.regulate();
 
-        assert!(metacog.cognitive_load < 0.9);
-        assert!(metacog.reasoning_confidence > 0.3);
-        assert_eq!(metacog.regulation_attempts, 1);
+        let state = metacog.state();
+        assert!(state.cognitive_load < load_before);
+        assert!(state.reasoning_confidence > 0.3);
+        assert_eq!(state.regulation_attempts, 1);
     }
 
     // ==========================================================================
@@ -252,7 +263,7 @@ mod working_memory_tests {
         let item = MentalItem::new(ItemContent::Concept(Concept::new("Fire")));
 
         assert_eq!(item.activation, 1.0);
-        assert!(item.id.is_valid());
+        assert!(item.id.0.starts_with("item_"));
         assert!(item.associations.is_empty());
     }
 
@@ -381,19 +392,23 @@ mod working_memory_tests {
         let mut wm =
             WorkingMemory::with_config(WorkingMemoryConfig { capacity: 2, ..Default::default() });
 
-        let item1 = MentalItem::new(ItemContent::Concept(Concept::new("First")));
-        let item2 = MentalItem::new(ItemContent::Concept(Concept::new("Second")));
-        let item3 = MentalItem::new(ItemContent::Concept(Concept::new("Third")));
+        // Eviction drops the least *salient* item, so give the items distinct
+        // activations instead of relying on hash-map ordering.
+        let mut first = MentalItem::new(ItemContent::Concept(Concept::new("First")));
+        first.activation = 0.9;
+        let mut second = MentalItem::new(ItemContent::Concept(Concept::new("Second")));
+        second.activation = 0.2;
+        let third = MentalItem::new(ItemContent::Concept(Concept::new("Third")));
 
-        let id1 = item1.id.clone();
-        wm.store(item1);
-        wm.store(item2);
+        let id1 = first.id.clone();
+        wm.store(first);
+        wm.store(second);
 
-        // Access first item to update its recency
+        // Access first item to update its salience
         let _ = wm.retrieve(&id1);
 
-        // Now add third - should evict second (least recently used)
-        wm.store(item3);
+        // Now add third - should evict second (least salient)
+        wm.store(third);
 
         // First and Third should remain
         assert!(wm.find("First").is_some());
@@ -492,6 +507,8 @@ mod working_memory_tests {
 mod world_model_tests {
     use super::super::world_model::*;
     use super::super::*;
+    use std::collections::HashMap;
+    use std::sync::atomic::Ordering;
 
     // ==========================================================================
     // World Entity Tests
@@ -503,7 +520,7 @@ mod world_model_tests {
 
         assert_eq!(entity.name, "Fire");
         assert_eq!(entity.entity_type, WorldEntityType::Process);
-        assert!(entity.id.is_valid());
+        assert!(entity.id.0 > 0);
     }
 
     #[test]
@@ -511,11 +528,19 @@ mod world_model_tests {
         let entity = WorldEntity::new("Fire", WorldEntityType::Process)
             .with_property(
                 "temperature",
-                Property::new("temperature", PropertyValue::Number(500.0)),
+                Property {
+                    name: "temperature".to_string(),
+                    value: PropertyValue::Number(500.0),
+                    confidence: 0.9,
+                },
             )
             .with_property(
                 "state",
-                Property::new("state", PropertyValue::String("active".to_string())),
+                Property {
+                    name: "state".to_string(),
+                    value: PropertyValue::String("active".to_string()),
+                    confidence: 0.9,
+                },
             );
 
         assert_eq!(entity.properties.len(), 2);
@@ -539,8 +564,8 @@ mod world_model_tests {
     #[test]
     fn test_causal_graph_creation() {
         let graph = CausalGraph::new();
-        assert!(graph.nodes.is_empty());
-        assert!(graph.edges.is_empty());
+        assert_eq!(graph.node_count(), 0);
+        assert_eq!(graph.edge_count(), 0);
     }
 
     #[test]
@@ -550,7 +575,7 @@ mod world_model_tests {
         let entity = WorldEntity::new("Fire", WorldEntityType::Process);
         graph.add_entity(entity);
 
-        assert_eq!(graph.nodes.len(), 1);
+        assert_eq!(graph.node_count(), 1);
     }
 
     #[test]
@@ -560,8 +585,8 @@ mod world_model_tests {
         let fire = WorldEntity::new("Fire", WorldEntityType::Process);
         let smoke = WorldEntity::new("Smoke", WorldEntityType::Event);
 
-        let fire_id = fire.id.clone();
-        let smoke_id = smoke.id.clone();
+        let fire_id = fire.id;
+        let smoke_id = smoke.id;
 
         graph.add_entity(fire);
         graph.add_entity(smoke);
@@ -574,7 +599,7 @@ mod world_model_tests {
             temporal_delay: Some(10),
         });
 
-        assert_eq!(graph.edges.len(), 1);
+        assert_eq!(graph.edge_count(), 1);
     }
 
     #[test]
@@ -584,14 +609,15 @@ mod world_model_tests {
         let fire = WorldEntity::new("Fire", WorldEntityType::Process);
         let smoke = WorldEntity::new("Smoke", WorldEntityType::Event);
 
-        let fire_id = fire.id.clone();
+        let fire_id = fire.id;
+        let smoke_id = smoke.id;
 
         graph.add_entity(fire);
         graph.add_entity(smoke);
 
         graph.add_causal_link(CausalRelationship {
-            cause: fire_id.clone(),
-            effect: smoke.id,
+            cause: fire_id,
+            effect: smoke_id,
             mechanism: "Fire produces smoke".to_string(),
             probability: 0.9,
             temporal_delay: None,
@@ -608,14 +634,15 @@ mod world_model_tests {
         let fire = WorldEntity::new("Fire", WorldEntityType::Process);
         let smoke = WorldEntity::new("Smoke", WorldEntityType::Event);
 
-        let smoke_id = smoke.id.clone();
+        let fire_id = fire.id;
+        let smoke_id = smoke.id;
 
         graph.add_entity(fire);
         graph.add_entity(smoke);
 
         graph.add_causal_link(CausalRelationship {
-            cause: fire.id,
-            effect: smoke_id.clone(),
+            cause: fire_id,
+            effect: smoke_id,
             mechanism: "Fire produces smoke".to_string(),
             probability: 0.9,
             temporal_delay: None,
@@ -633,25 +660,25 @@ mod world_model_tests {
         let b = WorldEntity::new("B", WorldEntityType::Abstract);
         let c = WorldEntity::new("C", WorldEntityType::Abstract);
 
-        let a_id = a.id.clone();
-        let b_id = b.id.clone();
-        let c_id = c.id.clone();
+        let a_id = a.id;
+        let b_id = b.id;
+        let c_id = c.id;
 
         graph.add_entity(a);
         graph.add_entity(b);
         graph.add_entity(c);
 
         graph.add_causal_link(CausalRelationship {
-            cause: a_id.clone(),
-            effect: b_id.clone(),
+            cause: a_id,
+            effect: b_id,
             mechanism: "A causes B".to_string(),
             probability: 1.0,
             temporal_delay: None,
         });
 
         graph.add_causal_link(CausalRelationship {
-            cause: b_id.clone(),
-            effect: c_id.clone(),
+            cause: b_id,
+            effect: c_id,
             mechanism: "B causes C".to_string(),
             probability: 1.0,
             temporal_delay: None,
@@ -669,7 +696,8 @@ mod world_model_tests {
     #[test]
     fn test_world_model_creation() {
         let model = WorldModel::new();
-        assert!(model.entities.is_empty());
+        assert_eq!(model.stats().entities_added, 0);
+        assert!(model.find_entities("").is_empty());
     }
 
     #[test]
@@ -679,8 +707,8 @@ mod world_model_tests {
         let entity = WorldEntity::new("Fire", WorldEntityType::Process);
         model.add_entity(entity);
 
-        assert_eq!(model.entities.len(), 1);
         assert_eq!(model.stats().entities_added, 1);
+        assert_eq!(model.find_entities("Fire").len(), 1);
     }
 
     #[test]
@@ -709,7 +737,7 @@ mod world_model_tests {
         let mut model = WorldModel::new();
 
         model.add_entity(WorldEntity::new("Fire", WorldEntityType::Process));
-        model.add_entity(WorldEntity::new("Water", WorldEntityType::Substance));
+        model.add_entity(WorldEntity::new("Water", WorldEntityType::Object));
         model.add_entity(WorldEntity::new("Fireplace", WorldEntityType::Object));
 
         let found = model.find_entities("fire");
@@ -723,7 +751,14 @@ mod world_model_tests {
     #[test]
     fn test_imagination_engine_creation() {
         let engine = ImaginationEngine::new();
-        assert_eq!(engine.stats().total_simulations, 0);
+        assert_eq!(engine.stats().total_simulations.load(Ordering::Relaxed), 0);
+        assert_eq!(
+            engine
+                .stats()
+                .counterfactual_simulations
+                .load(Ordering::Relaxed),
+            0
+        );
     }
 
     #[test]
@@ -734,7 +769,7 @@ mod world_model_tests {
         model.add_entity(entity.clone());
 
         let action = SimulatedAction {
-            target: entity.id.clone(),
+            target: entity.id,
             action_type: "Activate".to_string(),
             parameters: HashMap::new(),
             initial_state: SimulatedState::new(),
@@ -751,7 +786,7 @@ mod world_model_tests {
     #[test]
     fn test_theory_of_mind_creation() {
         let tom = TheoryOfMind::new();
-        assert!(tom.agent_models.is_empty());
+        assert_eq!(tom.agent_count(), 0);
     }
 
     #[test]
@@ -761,7 +796,7 @@ mod world_model_tests {
         let agent = WorldEntity::new("Alice", WorldEntityType::Agent);
         tom.create_agent_model(agent);
 
-        assert!(!tom.agent_models.is_empty());
+        assert_eq!(tom.agent_count(), 1);
     }
 
     #[test]
@@ -769,9 +804,10 @@ mod world_model_tests {
         let mut tom = TheoryOfMind::new();
 
         let agent = WorldEntity::new("Alice", WorldEntityType::Agent);
+        let agent_id = agent.id;
         tom.create_agent_model(agent);
 
-        let prediction = tom.predict_action(&agent.id);
+        let prediction = tom.predict_action(&agent_id);
         assert!(prediction.is_some());
     }
 
@@ -780,7 +816,7 @@ mod world_model_tests {
         let mut tom = TheoryOfMind::new();
 
         let agent = WorldEntity::new("Alice", WorldEntityType::Agent);
-        let agent_id = agent.id.clone();
+        let agent_id = agent.id;
         tom.create_agent_model(agent);
 
         let perspective = tom.perspective_taking(&agent_id, "belief");
@@ -799,27 +835,27 @@ mod motivation_tests {
 
     #[test]
     fn test_drive_creation() {
-        let drive = Drive::new(DriveType::Curiosity, "Need to explore".to_string());
+        let drive = Drive::new(DriveType::Curiosity);
 
         assert_eq!(drive.drive_type, DriveType::Curiosity);
-        assert!(drive.active);
+        assert!(!drive.is_active());
         assert_eq!(drive.intensity, 0.5);
     }
 
     #[test]
     fn test_drive_activation() {
-        let mut drive = Drive::new(DriveType::Curiosity, "Need to explore".to_string());
+        let mut drive = Drive::new(DriveType::Curiosity);
 
-        drive.activate();
-        assert!(drive.active);
+        drive.increase(0.8);
+        assert!(drive.is_active());
 
-        drive.deactivate();
-        assert!(!drive.active);
+        drive.decrease(0.5);
+        assert!(!drive.is_active());
     }
 
     #[test]
     fn test_drive_satisfaction() {
-        let mut drive = Drive::new(DriveType::Hunger, "Need food".to_string());
+        let mut drive = Drive::new(DriveType::Survival);
 
         drive.satisfy();
         assert!((drive.intensity - 0.0).abs() < 0.001);
@@ -827,16 +863,16 @@ mod motivation_tests {
 
     #[test]
     fn test_primary_drives_exist() {
-        assert!(matches!(DriveType::Survival, DriveType::Survival));
-        assert!(matches!(DriveType::Integrity, DriveType::Integrity));
-        assert!(matches!(DriveType::Security, DriveType::Security));
+        assert!(DriveType::Survival.is_primary());
+        assert!(DriveType::Integrity.is_primary());
+        assert!(DriveType::Security.is_primary());
     }
 
     #[test]
     fn test_secondary_drives_exist() {
-        assert!(matches!(DriveType::Curiosity, DriveType::Curiosity));
-        assert!(matches!(DriveType::Competence, DriveType::Competence));
-        assert!(matches!(DriveType::Autonomy, DriveType::Autonomy));
+        assert!(!DriveType::Curiosity.is_primary());
+        assert!(!DriveType::Competence.is_primary());
+        assert!(!DriveType::Autonomy.is_primary());
     }
 
     // ==========================================================================
@@ -845,55 +881,55 @@ mod motivation_tests {
 
     #[test]
     fn test_goal_creation() {
-        let goal = Goal::new("Learn Rust");
+        let goal = Goal::new("Learn Rust", GoalType::Learning);
 
         assert_eq!(goal.description, "Learn Rust");
-        assert_eq!(goal.status, GoalStatus::Active);
+        assert_eq!(goal.state, GoalState::Active);
         assert_eq!(goal.priority, 0.5);
         assert!(goal.subgoals.is_empty());
     }
 
     #[test]
     fn test_goal_types() {
-        assert!(matches!(
-            GoalType::Learn("test".to_string()).goal_type(),
-            "Learn"
-        ));
-        assert!(matches!(
-            GoalType::Explore("test".to_string()).goal_type(),
-            "Explore"
-        ));
-        assert!(matches!(
-            GoalType::Create("test".to_string()).goal_type(),
-            "Create"
-        ));
+        let learning = Goal::new("Learn something", GoalType::Learning);
+        assert!(matches!(learning.goal_type, GoalType::Learning));
+
+        let achievement = Goal::new("Achieve something", GoalType::Achievement);
+        assert!(matches!(achievement.goal_type, GoalType::Achievement));
+
+        let creative = Goal::new("Create something", GoalType::Creative);
+        assert!(matches!(creative.goal_type, GoalType::Creative));
     }
 
     #[test]
     fn test_goal_completion() {
-        let mut goal = Goal::new("Test goal");
-        goal.complete();
+        let mut goal = Goal::new("Test goal", GoalType::Achievement);
+        goal.update_progress(1.0);
 
-        assert_eq!(goal.status, GoalStatus::Completed);
+        assert_eq!(goal.state, GoalState::Completed);
     }
 
     #[test]
     fn test_goal_abandonment() {
-        let mut goal = Goal::new("Test goal");
+        let mut goal = Goal::new("Test goal", GoalType::Achievement);
         goal.abandon();
 
-        assert_eq!(goal.status, GoalStatus::Abandoned);
+        assert_eq!(goal.state, GoalState::Abandoned);
     }
 
     #[test]
     fn test_goal_hierarchy() {
-        let mut parent = Goal::new("Parent goal");
-        let child = Goal::new("Child goal");
-        let child_id = child.id.clone();
+        let mut hierarchy = GoalHierarchy::new();
 
-        parent.add_subgoal(child_id);
+        let parent = Goal::new("Parent goal", GoalType::Achievement);
+        let parent_id = hierarchy.add_goal(parent);
 
-        assert_eq!(parent.subgoals.len(), 1);
+        let child = Goal::new("Child goal", GoalType::Learning).with_parent(parent_id.clone());
+        let child_id = hierarchy.add_goal(child);
+
+        let stored_parent = hierarchy.get_goal(&parent_id).unwrap();
+        assert_eq!(stored_parent.subgoals.len(), 1);
+        assert!(stored_parent.subgoals.contains(&child_id));
     }
 
     // ==========================================================================
@@ -927,7 +963,7 @@ mod motivation_tests {
     #[test]
     fn test_complex_emotions_exist() {
         assert!(matches!(EmotionType::Curiosity, EmotionType::Curiosity));
-        assert!(matches!(EmotionType::Confusion, EmotionType::Confusion));
+        assert!(matches!(EmotionType::Frustration, EmotionType::Frustration));
         assert!(matches!(
             EmotionType::Satisfaction,
             EmotionType::Satisfaction
@@ -942,40 +978,44 @@ mod motivation_tests {
     fn test_motivation_system_creation() {
         let system = MotivationSystem::new();
 
-        assert_eq!(system.get_active_drives().len(), 0);
+        // Primary drives start below their activation threshold.
+        let survival = system.get_drive(DriveType::Survival).unwrap();
+        assert!(!survival.is_active());
+        assert_eq!(survival.intensity, 0.5);
+
+        // Secondary drives are seeded with a lower threshold, so they count as
+        // active from the start even though their state is still Dormant.
+        let curiosity = system.get_drive(DriveType::Curiosity).unwrap();
+        assert!(curiosity.is_active());
+        assert!(matches!(curiosity.state, DriveState::Dormant));
+
         assert!(system.get_current_emotion().is_none());
     }
 
     #[test]
     fn test_add_drive() {
         let mut system = MotivationSystem::new();
+        let active_before = system.get_active_drives().len();
 
-        let drive = Drive::new(DriveType::Curiosity, "Explore".to_string());
+        let mut drive = Drive::new(DriveType::Creativity);
+        drive.intensity = 0.9;
         system.add_drive(drive);
 
-        assert_eq!(system.get_active_drives().len(), 1);
+        assert_eq!(system.get_active_drives().len(), active_before + 1);
     }
 
     #[test]
     fn test_get_specific_drive() {
-        let mut system = MotivationSystem::new();
-
-        let drive = Drive::new(DriveType::Curiosity, "Explore".to_string());
-        system.add_drive(drive);
+        let system = MotivationSystem::new();
 
         let retrieved = system.get_drive(DriveType::Curiosity);
         assert!(retrieved.is_some());
-
-        let not_found = system.get_drive(DriveType::Hunger);
-        assert!(not_found.is_none());
+        assert_eq!(retrieved.unwrap().drive_type, DriveType::Curiosity);
     }
 
     #[test]
     fn test_exploration_drive() {
-        let mut system = MotivationSystem::new();
-
-        let drive = Drive::new(DriveType::Curiosity, "Explore".to_string());
-        system.add_drive(drive);
+        let system = MotivationSystem::new();
 
         let exploration = system.get_exploration_drive();
         assert!(exploration >= 0.0 && exploration <= 1.0);
@@ -985,36 +1025,40 @@ mod motivation_tests {
     fn test_add_goal() {
         let mut system = MotivationSystem::new();
 
-        let goal = Goal::new("Learn something");
+        let goal = Goal::new("Learn something", GoalType::Learning);
         system.add_goal(goal);
 
-        assert!(!system.get_goals().is_empty());
+        assert_eq!(system.get_active_goals().len(), 1);
     }
 
     #[test]
     fn test_update_emotion() {
         let mut system = MotivationSystem::new();
 
-        let emotion = Emotion::new(EmotionType::Curiosity, 0.8);
-        system.update_emotion(emotion);
+        let emotion = system.generate_emotion("Something new happened");
 
         let current = system.get_current_emotion();
         assert!(current.is_some());
-        assert_eq!(current.unwrap().emotion_type, EmotionType::Curiosity);
+        assert!(matches!(
+            current.unwrap().emotion_type,
+            EmotionType::Curiosity
+        ));
+        assert_eq!(current.unwrap().intensity, emotion.intensity);
     }
 
     #[test]
     fn test_drive_satiation() {
         let mut system = MotivationSystem::new();
 
-        let drive = Drive::new(DriveType::Hunger, "Need food".to_string());
-        drive.intensity = 0.9;
-        system.add_drive(drive);
+        let goal_id = system.add_goal(Goal::new("Master the skill", GoalType::Achievement));
+        let competence_before = system.get_drive(DriveType::Competence).unwrap().intensity;
+        assert!(competence_before > 0.0);
 
-        system.satiate_drive(&DriveType::Hunger);
+        // Completing the goal satisfies the competence and mastery drives.
+        system.update_goal_progress(&goal_id, 1.0);
 
-        let satisfied = system.get_drive(DriveType::Hunger);
-        assert!(satisfied.unwrap().intensity < 0.9);
+        let competence_after = system.get_drive(DriveType::Competence).unwrap().intensity;
+        assert_eq!(competence_after, 0.0);
     }
 
     #[test]
@@ -1030,6 +1074,7 @@ mod motivation_tests {
 #[cfg(test)]
 mod cognition_engine_tests {
     use super::super::cognition_engine::*;
+    use super::super::working_memory::*;
     use super::super::*;
 
     // ==========================================================================
@@ -1042,16 +1087,19 @@ mod cognition_engine_tests {
 
         assert_eq!(engine.stats().total_perceptions, 0);
         assert_eq!(engine.stats().total_thoughts, 0);
-        assert_eq!(engine.state().mode, CognitionMode::Active);
+        assert_eq!(engine.get_state().mode, CognitiveMode::Idle);
     }
 
     #[test]
     fn test_engine_state() {
         let mut engine = CognitionEngine::new();
 
-        engine.set_mode(CognitionMode::Reflective);
+        assert_eq!(engine.get_state().mode, CognitiveMode::Idle);
 
-        assert_eq!(engine.state().mode, CognitionMode::Reflective);
+        // Reflecting switches the engine into reflective mode.
+        let _reflection = engine.reflect();
+
+        assert_eq!(engine.get_state().mode, CognitiveMode::Reflecting);
     }
 
     // ==========================================================================
@@ -1131,7 +1179,8 @@ mod cognition_engine_tests {
         engine.learn("Fire produces heat");
 
         assert_eq!(engine.stats().total_learning, 1);
-        assert_eq!(engine.world_model().entities.len(), 2); // Fire and Heat
+        // Learning registers a single "Learned: ..." entity in the world model.
+        assert_eq!(engine.world_model().stats().entities_added, 1);
     }
 
     // ==========================================================================
@@ -1144,7 +1193,8 @@ mod cognition_engine_tests {
 
         let scenario = engine.imagine("What if fire met water?");
 
-        assert!(scenario.is_some());
+        assert_eq!(scenario.action.action_type, "Imagine");
+        assert!(scenario.confidence > 0.0);
         assert_eq!(engine.stats().total_imaginations, 1);
     }
 
@@ -1155,12 +1205,11 @@ mod cognition_engine_tests {
     #[test]
     fn test_reflect() {
         let mut engine = CognitionEngine::new();
-
         engine.think("Testing reflection".to_string());
 
         let reflection = engine.reflect();
 
-        assert!(reflection.thoughts_examined > 0 || reflection.thoughts_examined == 0);
+        assert!(reflection.thoughts_examined > 0);
     }
 
     // ==========================================================================
@@ -1210,25 +1259,31 @@ mod cognition_engine_tests {
     fn test_mode_switching() {
         let mut engine = CognitionEngine::new();
 
-        // Active mode
-        engine.set_mode(CognitionMode::Active);
-        assert_eq!(engine.state().mode, CognitionMode::Active);
+        assert_eq!(engine.get_state().mode, CognitiveMode::Idle);
 
-        // Reflective mode
-        engine.set_mode(CognitionMode::Reflective);
-        assert_eq!(engine.state().mode, CognitionMode::Reflective);
+        // Perception mode
+        engine.perceive("A fire is burning".to_string());
+        assert_eq!(engine.get_state().mode, CognitiveMode::Perception);
 
-        // Focused mode
-        engine.set_mode(CognitionMode::Focused);
-        assert_eq!(engine.state().mode, CognitionMode::Focused);
+        // Reasoning mode
+        engine.think("What should I do about the fire?".to_string());
+        assert_eq!(engine.get_state().mode, CognitiveMode::Reasoning);
 
-        // Creative mode
-        engine.set_mode(CognitionMode::Creative);
-        assert_eq!(engine.state().mode, CognitionMode::Creative);
+        // Planning mode
+        let _plan = engine.plan("Handle fire");
+        assert_eq!(engine.get_state().mode, CognitiveMode::Planning);
 
-        // Sleep mode
-        engine.set_mode(CognitionMode::Sleep);
-        assert_eq!(engine.state().mode, CognitionMode::Sleep);
+        // Learning mode
+        engine.learn("Fire produces heat");
+        assert_eq!(engine.get_state().mode, CognitiveMode::Learning);
+
+        // Deciding mode
+        let _decision = engine.decide(vec!["Extinguish the fire".to_string()]);
+        assert_eq!(engine.get_state().mode, CognitiveMode::Deciding);
+
+        // Reflecting mode
+        let _reflection = engine.reflect();
+        assert_eq!(engine.get_state().mode, CognitiveMode::Reflecting);
     }
 
     #[test]

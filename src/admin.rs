@@ -185,7 +185,7 @@ mod tests {
     #[tokio::test]
     async fn test_execute_admin_command_update_config() {
         let (tx, mut rx) = mpsc::channel(10);
-        let telemetry_logger = TelemetryLogger::new(tx);
+        let telemetry_logger = TelemetryLogger::with_sender(tx);
         let mut config = AGIConfig::default();
         let mut admin_service = AdminService::new(config.clone(), telemetry_logger);
 
@@ -234,7 +234,7 @@ mod tests {
     #[tokio::test]
     async fn test_apply_agi_controls() {
         let (tx, mut rx) = mpsc::channel(10);
-        let telemetry_logger = TelemetryLogger::new(tx);
+        let telemetry_logger = TelemetryLogger::with_sender(tx);
         let mut config = AGIConfig::default();
         let mut admin_service = AdminService::new(config.clone(), telemetry_logger);
 

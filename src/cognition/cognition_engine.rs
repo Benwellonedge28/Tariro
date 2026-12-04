@@ -57,7 +57,7 @@ impl Default for CognitiveState {
 }
 
 /// Cognitive processing mode
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CognitiveMode {
     Idle,
     Perception,
@@ -580,7 +580,7 @@ mod tests {
         let mut engine = CognitionEngine::new();
         engine.learn("Rust is a systems programming language");
 
-        assert!(engine.world_model.entities.len() > 0);
+        assert!(engine.world_model.stats().entities_added > 0);
     }
 
     #[test]

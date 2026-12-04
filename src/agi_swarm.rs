@@ -35,7 +35,7 @@ pub enum NanoAgentType {
 }
 
 /// Operational status of a NanoAgent.
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub enum NanoAgentStatus {
     Idle,
     Busy,

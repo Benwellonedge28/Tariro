@@ -1700,7 +1700,7 @@ mod tests {
     fn test_parse_if() {
         let program = parse("fn test() { if true { 1 } else { 2 } }");
         if let Item::Function(f) = &program.items[0] {
-            assert!(matches!(&f.body.statements[0], Stmt::If { .. }));
+            assert!(matches!(&f.body[0].kind, StmtKind::If(..)));
         } else {
             panic!("Expected function");
         }
@@ -1710,7 +1710,7 @@ mod tests {
     fn test_parse_while() {
         let program = parse("fn test() { while true { break; } }");
         if let Item::Function(f) = &program.items[0] {
-            assert!(matches!(&f.body.statements[0], Stmt::While { .. }));
+            assert!(matches!(&f.body[0].kind, StmtKind::While(..)));
         } else {
             panic!("Expected function");
         }
@@ -1720,7 +1720,7 @@ mod tests {
     fn test_parse_for() {
         let program = parse("fn test() { for i in 0..10 { } }");
         if let Item::Function(f) = &program.items[0] {
-            assert!(matches!(&f.body.statements[0], Stmt::For { .. }));
+            assert!(matches!(&f.body[0].kind, StmtKind::For(..)));
         } else {
             panic!("Expected function");
         }
@@ -1730,7 +1730,7 @@ mod tests {
     fn test_parse_return() {
         let program = parse("fn test() { return 42; }");
         if let Item::Function(f) = &program.items[0] {
-            assert!(matches!(&f.body.statements[0], Stmt::Return { .. }));
+            assert!(matches!(&f.body[0].kind, StmtKind::Return(..)));
         } else {
             panic!("Expected function");
         }
@@ -1740,7 +1740,7 @@ mod tests {
     fn test_parse_binary_expr() {
         let program = parse("fn test() { let x = 1 + 2 * 3; }");
         if let Item::Function(f) = &program.items[0] {
-            if let Stmt::Let { initializer: Some(expr), .. } = &f.body.statements[0] {
+            if let StmtKind::Let(_, _, Some(expr), _) = &f.body[0].kind {
                 assert!(matches!(
                     &expr.kind,
                     ExprKind::Binary { op: BinOp::Add, .. }

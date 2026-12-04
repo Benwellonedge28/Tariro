@@ -752,8 +752,10 @@ mod tests {
         compiler.jump("start");
         compiler.ret();
 
-        let code = compiler.finalize();
         assert!(compiler.labels.contains_key("start"));
+
+        let code = compiler.finalize();
+        assert!(!code.code.is_empty());
     }
 
     #[test]

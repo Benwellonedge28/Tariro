@@ -272,139 +272,37 @@ impl GovernanceService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::prelude::*;
-    use std::time::Duration;
-    use crate::autonomy::policy_engine::AutonomyLevel;
-    use crate::config::AGIConfig;
+    use crate::autonomy::policy_engine::{AutonomyLevel, AutonomyPolicy};
     use crate::database::DatabaseService;
     use std::sync::Arc;
     use tokio::sync::mpsc;
 
-    // Mock DatabaseService and AutonomyPolicyEngine for testing
-    struct MockDbService;
-
-    #[async_trait::async_trait]
-    impl crate::database::DatabaseService for MockDbService {
-        async fn new(_db_uri: &str, _db_name: &str) -> Result<Self, String> {
-            Ok(MockDbService)
-        }
-        async fn create<T: crate::database::DbEntity + Debug + Send>(
-            &self,
-            _entity: &mut T,
-        ) -> Result<String, String> {
-            Ok("mock_id".to_string())
-        }
-        async fn read<T: crate::database::DbEntity + Debug>(
-            &self,
-            _id: &str,
-        ) -> Result<Option<T>, String> {
-            Ok(None)
-        }
-        async fn update<T: crate::database::DbEntity + Debug>(
-            &self,
-            _id: &str,
-            _new_data: &T,
-        ) -> Result<(), String> {
-            Ok(())
-        }
-        async fn delete<T: crate::database::DbEntity + Debug>(
-            &self,
-            _id: &str,
-        ) -> Result<(), String> {
-            Ok(())
-        }
-        async fn list<T: crate::database::DbEntity + Debug>(&self) -> Result<Vec<T>, String> {
-            Ok(vec![])
-        }
-    }
-
-    struct MockAutonomyPolicyEngine {
-        policies: HashMap<String, AutonomyPolicy>,
-    }
-
-    impl MockAutonomyPolicyEngine {
-        fn new_mock() -> Self {
-            let mut policies = HashMap::new();
-            policies.insert(
-                "AP_TestDomain".to_string(),
-                AutonomyPolicy {
-                    id: Some("AP_TestDomain".to_string()),
-                    domain: "test_domain".to_string(),
-                    label: "Test Domain Policy".to_string(),
-                    autonomy_level: AutonomyLevel::SuggestOnly,
-                    evas_filter: true,
-                    notes: None,
-                },
-            );
-            MockAutonomyPolicyEngine { policies }
-        }
-    }
-
-    #[async_trait::async_trait]
-    impl crate::autonomy::policy_engine::AutonomyPolicyEngineTrait for MockAutonomyPolicyEngine {
-        fn new(
-            _config: AGIConfig,
-            _telemetry_logger: TelemetryLogger,
-            _db_service: Arc<DatabaseService>,
-        ) -> Self {
-            Self::new_mock()
-        }
-        async fn initialize(&self) -> Result<(), String> {
-            Ok(())
-        }
-        async fn shutdown(&self) -> Result<(), String> {
-            Ok(())
-        }
-        async fn evaluate_action(
-            &self,
-            _action: &str,
-            _context: &HashMap<String, String>,
-        ) -> Result<PolicyDecision, String> {
-            Ok(PolicyDecision::Approve)
-        }
-        async fn add_policy(&mut self, policy: AutonomyPolicy) -> Result<(), String> {
-            self.policies.insert(policy.id.clone().unwrap(), policy);
-            Ok(())
-        }
-        async fn update_policy(&mut self, policy: AutonomyPolicy) -> Result<(), String> {
-            if let Some(p) = self.policies.get_mut(policy.id.as_ref().unwrap()) {
-                *p = policy;
-                Ok(())
-            } else {
-                Err("Policy not found".to_string())
-            }
-        }
-        async fn remove_policy(&mut self, _policy_id: &str) -> Result<(), String> {
-            Ok(())
-        }
-        async fn get_policy(&self, policy_id: &str) -> Option<AutonomyPolicy> {
-            self.policies.get(policy_id).cloned()
-        }
-        async fn list_policies(&self) -> Vec<AutonomyPolicy> {
-            self.policies.values().cloned().collect()
-        }
-        async fn set_autonomy_level(
-            &mut self,
-            domain: &str,
-            level: AutonomyLevel,
-        ) -> Result<(), String> {
-            if let Some(policy) = self.policies.values_mut().find(|p| p.domain == domain) {
-                policy.autonomy_level = level;
-                Ok(())
-            } else {
-                Err("Policy for domain not found".to_string())
-            }
-        }
-        async fn get_policy_by_domain(&self, domain: &str) -> Option<AutonomyPolicy> {
-            self.policies.values().find(|p| p.domain == domain).cloned()
-        }
-    }
-
-    fn setup_services() -> (GovernanceService, mpsc::Receiver<TelemetryEvent>) {
+    /// Builds a governance service backed by the real policy engine and an
+    /// in-memory database, plus the telemetry receiver so the emitted events
+    /// can be inspected.
+    async fn setup_services() -> (GovernanceService, mpsc::Receiver<TelemetryEvent>) {
         let config = AGIConfig::default();
         let (tx, rx) = mpsc::channel(10);
-        let telemetry_logger = TelemetryLogger::new(tx);
-        let policy_engine = MockAutonomyPolicyEngine::new_mock();
+        let telemetry_logger = TelemetryLogger::with_sender(tx);
+        let db_service = Arc::new(DatabaseService::new_in_memory());
+
+        // The engine writes the updated policy back to the database, so the
+        // seed policy has to exist there too.
+        let mut seed_policy = AutonomyPolicy {
+            id: Some("AP_TestDomain".to_string()),
+            label: "Test Domain Policy".to_string(),
+            domain: "test_domain".to_string(),
+            autonomy_level: AutonomyLevel::SuggestOnly,
+            evas_filter: true,
+            notes: None,
+            created_at: Utc::now(),
+            last_updated: Utc::now(),
+        };
+        db_service.create(&mut seed_policy).await.unwrap();
+
+        let policy_engine =
+            AutonomyPolicyEngine::new(config.clone(), telemetry_logger.clone(), db_service);
+
         (
             GovernanceService::new(config, telemetry_logger, policy_engine),
             rx,
@@ -413,7 +311,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_propose_and_approve_action() {
-        let (mut service, mut rx) = setup_services();
+        let (mut service, mut rx) = setup_services().await;
         let action = GovernanceAction {
             action_id: String::new(),
             timestamp: Utc::now(),
@@ -421,7 +319,7 @@ mod tests {
             target_policy_id: None,
             proposed_changes: HashMap::from([
                 ("domain".to_string(), "test_domain".to_string()),
-                ("new_level".to_string(), "full_auto".to_string()),
+                ("new_level".to_string(), "FullAuto".to_string()),
             ]),
             justification: "Increased trust in module's capability.".to_string(),
             decision_origin: DecisionOrigin::HumanAdmin,

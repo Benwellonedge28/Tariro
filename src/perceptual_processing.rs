@@ -2734,7 +2734,7 @@ mod tests {
             objects: vec![],
             scene_context: SceneContext {
                 scene_type: SceneType::Unknown,
-                illumination: IlluminationLevel::Unknown,
+                illumination: IlluminationLevel::Mixed,
                 weather: None,
                 time_of_day: TimeOfDay::Unknown,
                 indoor_outdoor: IndoorOutdoor::Mixed,
@@ -2797,7 +2797,7 @@ mod tests {
             objects: vec![],
             scene_context: SceneContext {
                 scene_type: SceneType::Unknown,
-                illumination: IlluminationLevel::Unknown,
+                illumination: IlluminationLevel::Mixed,
                 weather: None,
                 time_of_day: TimeOfDay::Unknown,
                 indoor_outdoor: IndoorOutdoor::Mixed,
@@ -2820,12 +2820,12 @@ mod tests {
             SensoryData::Textual(TextualData {
                 raw_text: "hello".to_string(),
                 tokens: vec![],
-                syntactic_tree: SyntacticNode {
+                syntactic_tree: Some(SyntacticNode {
                     node_type: SyntacticType::Sentence,
                     label: "S".to_string(),
                     children: vec![],
                     token_span: None,
-                },
+                }),
                 semantic_representation: None,
                 pragmatic_context: None,
                 language: Language::English,

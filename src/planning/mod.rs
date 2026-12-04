@@ -1227,7 +1227,7 @@ mod world_state_tests {
         state.apply_effects(&[Effect::Add(fact.clone())]);
         assert!(state.holds(&fact));
 
-        state.apply_effects(&[Effect::Remove(&fact)]);
+        state.apply_effects(&[Effect::Remove(fact.clone())]);
         assert!(!state.holds(&fact));
     }
 

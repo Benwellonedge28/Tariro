@@ -6,8 +6,8 @@
 //! arbitrary input. Recoverable syntax errors are expected and ignored.
 
 use libfuzzer_sys::fuzz_target;
-use tariro_agi_core::tumc_compiler::lexer::Lexer;
-use tariro_agi_core::tumc_compiler::parser::Parser;
+use tariro::tumc_compiler::lexer::Lexer;
+use tariro::tumc_compiler::parser::Parser;
 
 fuzz_target!(|data: &[u8]| {
     let Ok(source) = std::str::from_utf8(data) else {

@@ -543,7 +543,7 @@ impl CapabilityProfile {
         }
     }
 
-    #[cfg(all(feature = "std", not(feature = "sys-info")))]
+    #[cfg(feature = "std")]
     fn detect_memory() -> u64 {
         // Try sys_info crate or default
         #[cfg(feature = "sys-info")]
@@ -561,7 +561,7 @@ impl CapabilityProfile {
         4 * 1024 * 1024 * 1024 // Default 4GB
     }
 
-    #[cfg(all(feature = "std", not(feature = "sys-info")))]
+    #[cfg(feature = "std")]
     fn detect_cpu_count() -> usize {
         // Use num_cpus crate or standard library
         #[cfg(feature = "num-cpus")]
@@ -942,7 +942,7 @@ impl CapabilityProfile {
 
     /// Estimate processing capacity as a normalized score (0.0 - 1.0)
     pub fn processing_capacity(&self) -> f32 {
-        let memory_score = (self.memory_max as f32 / (4 * 1024 * 1024 * 1024) as f32).min(1.0);
+        let memory_score = (self.memory_max as f32 / (4 * 1024 * 1024 * 1024u64) as f32).min(1.0);
         let cpu_score = (self.cpu_cores as f32 / 64.0).min(1.0);
         let freq_score = (self.cpu_frequency_mhz / 3000.0).min(1.0);
 

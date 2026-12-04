@@ -620,6 +620,19 @@ pub enum DefenseMode {
     Aggressive,
 }
 
+impl Default for DefenseConfig {
+    /// A conservative configuration: defences report, they do not act on their own.
+    fn default() -> Self {
+        Self {
+            defense_mode: DefenseMode::Passive,
+            strictness_level: StrictnessLevel::Standard,
+            auto_remediate: false,
+            log_all_defenses: true,
+            update_frequency_hours: 24,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum StrictnessLevel {
     Relaxed,

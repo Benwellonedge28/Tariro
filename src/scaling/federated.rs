@@ -18,7 +18,7 @@
 //! | Quantization | Medium | Low | Good |
 //! | Sparsification | High | Very Low | Moderate |
 
-use crate::tumc_compiler::ir::NodeId;
+use crate::scaling::consensus::NodeId;
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
@@ -301,7 +301,7 @@ impl Default for TrainingConfig {
 
 impl Default for FederatedProtocol {
     fn default() -> Self {
-        Self::new(NodeId(0), FederatedConfig::default())
+        Self::new(0, FederatedConfig::default())
     }
 }
 

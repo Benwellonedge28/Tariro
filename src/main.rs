@@ -15,7 +15,7 @@
 //! # Usage
 //!
 //! ```rust
-//! use tariro_agi_core::TariroAGI;
+//! use tariro::TariroAGI;
 //!
 //! let mut agi = TariroAGI::new();
 //! agi.initialize();
@@ -24,7 +24,7 @@
 //! ```
 
 use std::process;
-use tariro_agi_core::{TariroAGI, POCO_REAF, TUMC_NAME, VERSION};
+use tariro::{TariroAGI, POCO_REAF, TUMC_NAME, VERSION};
 use tracing::{error, info, Level};
 use tracing_subscriber::FmtSubscriber;
 

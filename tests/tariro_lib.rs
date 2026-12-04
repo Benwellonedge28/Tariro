@@ -11,7 +11,8 @@ use tariro::*;
 #[test]
 fn test_tariro_version() {
     // Verify version is set correctly
-    assert_eq!(env!("CARGO_PKG_VERSION"), "1.0.12");
+    assert_eq!(env!("CARGO_PKG_VERSION"), "1.0.15");
+    assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
 }
 
 #[test]
@@ -77,15 +78,28 @@ fn test_prelude_chrono_imports() {
 
 #[test]
 fn test_config_creation() {
-    let config = TariroConfig::default();
-    assert!(config.max_concurrent_tasks > 0);
+    let config = AGIConfig::default();
+    assert!(config.system_version.len() > 0);
+    assert!(config.api_port > 0);
 }
 
 #[test]
 fn test_config_validation() {
-    let mut config = TariroConfig::default();
-    config.max_concurrent_tasks = 100;
-    assert_eq!(config.max_concurrent_tasks, 100);
+    let mut config = AGIConfig::default();
+    config.api_port = 8080;
+    assert_eq!(config.api_port, 8080);
+}
+
+#[test]
+fn test_config_settings() {
+    let mut config = AGIConfig::default();
+    assert!(config.get_setting("autonomy.default_level").is_some());
+
+    config.update_setting("autonomy.default_level", "full_auto");
+    assert_eq!(
+        config.get_setting("autonomy.default_level").as_deref(),
+        Some("full_auto")
+    );
 }
 
 // ============================================================================
@@ -106,14 +120,13 @@ fn test_error_types_exist() {
 #[test]
 fn test_module_exports() {
     // Verify key modules are exported
-    use tariro::executive_function::ExecutiveFunction;
-    use tariro::goal_management::GoalManager;
-    use tariro::meta_cognition::MetacognitiveMonitor;
+    use tariro::executive_function::{ExecutiveFunction, GoalManager};
+    use tariro::metacognition::SelfModelCalibrator;
     use tariro::prelude::*;
 
     // Verify constructors work
     let _exec = ExecutiveFunction::new();
-    let _meta = MetacognitiveMonitor::new();
+    let _meta = SelfModelCalibrator::new();
     let _goals = GoalManager::new();
 }
 

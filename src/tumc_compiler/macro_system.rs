@@ -1026,7 +1026,10 @@ mod tests {
         env.enter_scope();
 
         let ident = env.fresh_ident("foo");
-        assert!(ident.kind.to_string().contains("foo"));
+        match &ident.kind {
+            TokenKind::Identifier(name) => assert!(name.contains("foo")),
+            other => panic!("Expected an identifier token, got {:?}", other),
+        }
 
         env.exit_scope();
     }

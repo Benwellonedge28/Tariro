@@ -127,7 +127,6 @@ impl_db_entity!(
 impl_db_entity_without_id!(GitHubProjectContext, ServicePrice);
 
 /// The documents that are kept when there is no storage backend.
-#[cfg(not(feature = "database"))]
 type MemoryStore =
     std::collections::HashMap<String, std::collections::HashMap<String, serde_json::Value>>;
 
@@ -136,9 +135,10 @@ type MemoryStore =
 /// Without the storage backend the documents are kept in memory, so that the
 /// crate can be built without the database dependencies.
 pub struct DatabaseService {
+    /// The MongoDB database, when the storage backend is available.
     #[cfg(feature = "database")]
-    db: Database,
-    #[cfg(not(feature = "database"))]
+    db: Option<Database>,
+    /// The documents that are kept when there is no storage backend.
     memory: std::sync::Mutex<MemoryStore>,
 }
 
@@ -158,7 +158,10 @@ impl DatabaseService {
                 "[DatabaseService] Connected to MongoDB database: {}",
                 db_name
             );
-            Ok(Self { db })
+            Ok(Self {
+                db: Some(db),
+                memory: std::sync::Mutex::new(MemoryStore::new()),
+            })
         }
         #[cfg(not(feature = "database"))]
         {
@@ -168,10 +171,26 @@ impl DatabaseService {
         }
     }
 
+    /// Creates a service that keeps its documents in memory.
+    pub fn new_in_memory() -> Self {
+        #[cfg(feature = "database")]
+        {
+            Self { db: None, memory: std::sync::Mutex::new(MemoryStore::new()) }
+        }
+        #[cfg(not(feature = "database"))]
+        {
+            Self { memory: std::sync::Mutex::new(MemoryStore::new()) }
+        }
+    }
+
     /// Generic function to get a collection.
     #[cfg(feature = "database")]
-    fn collection<T: DbEntity>(&self) -> Collection<T> {
-        self.db.collection(T::COLLECTION_NAME)
+    fn collection<T: DbEntity>(&self) -> Result<Collection<T>, String> {
+        let db = self
+            .db
+            .as_ref()
+            .ok_or_else(|| "the database is not connected".to_string())?;
+        Ok(db.collection(T::COLLECTION_NAME))
     }
 
     /// Inserts a new entity into the database.
@@ -189,7 +208,7 @@ impl DatabaseService {
 
         #[cfg(feature = "database")]
         {
-            let collection = self.collection::<T>();
+            let collection = self.collection::<T>()?;
             let result = collection
                 .insert_one(entity)
                 .await
@@ -237,7 +256,7 @@ impl DatabaseService {
         #[cfg(feature = "database")]
         {
             use mongodb::bson::doc;
-            let collection = self.collection::<T>();
+            let collection = self.collection::<T>()?;
             let filter = doc! { "id": id };
             let entity = collection
                 .find_one(filter)
@@ -270,7 +289,7 @@ impl DatabaseService {
         #[cfg(feature = "database")]
         {
             use mongodb::bson::doc;
-            let collection = self.collection::<T>();
+            let collection = self.collection::<T>()?;
             let filter = doc! { "id": id };
             let update = mongodb::bson::to_document(new_data)
                 .map_err(|e| format!("Failed to convert new_data to BSON document: {}", e))?;
@@ -319,7 +338,7 @@ impl DatabaseService {
         #[cfg(feature = "database")]
         {
             use mongodb::bson::doc;
-            let collection = self.collection::<T>();
+            let collection = self.collection::<T>()?;
             let filter = doc! { "id": id };
             let result = collection
                 .delete_one(filter)
@@ -362,7 +381,7 @@ impl DatabaseService {
         #[cfg(feature = "database")]
         {
             use mongodb::bson::doc;
-            let collection = self.collection::<T>();
+            let collection = self.collection::<T>()?;
             let mut cursor = collection
                 .find(doc! {})
                 .await
@@ -404,7 +423,7 @@ impl DatabaseService {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "database"))]
 mod tests {
     use super::*;
     use crate::prelude::*;

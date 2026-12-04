@@ -24,7 +24,7 @@
 //! | Bidirectional | Medium | Medium | Strong |
 //! | Gossip | High | Medium | Probabilistic |
 
-use crate::tumc_compiler::ir::NodeId;
+use crate::scaling::consensus::NodeId;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
@@ -385,7 +385,7 @@ pub struct SyncStats {
 
 impl Default for EdgeCloudSync {
     fn default() -> Self {
-        Self::new(NodeId(0), SyncRole::Device, SyncPolicy::default())
+        Self::new(0, SyncRole::Device, SyncPolicy::default())
     }
 }
 

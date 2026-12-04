@@ -525,11 +525,12 @@ mod tests {
 
         let checkpoint = manager.create_checkpoint(HashMap::new());
         assert!(checkpoint.is_some());
-        assert_eq!(checkpoint.unwrap().progress, 0.5);
+        let checkpoint = checkpoint.unwrap();
+        assert_eq!(checkpoint.progress, 0.5);
 
         // Restore
         manager.start_execution("resumed_task", 100);
-        let result = manager.restore_checkpoint(&checkpoint.unwrap().checkpoint_id);
+        let result = manager.restore_checkpoint(&checkpoint.checkpoint_id);
         assert!(result.is_ok());
     }
 

@@ -349,6 +349,6 @@ jobs:
           echo "Build artifact sizes:"
           find target/release -name "*.rlib" -exec ls -lh {} \; 2>/dev/null | head -20 || echo "No rlib files found"
 
-          if [ -f target/release/deps/libtariro_agi_core*.rlib ]; then
-            ls -lh target/release/deps/libtariro_agi_core*.rlib
+          if [ -f target/release/deps/libtariro*.rlib ]; then
+            ls -lh target/release/deps/libtariro*.rlib
           fi

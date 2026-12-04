@@ -1016,6 +1016,20 @@ pub struct ZeroTrustConfig {
     pub inspection_required: bool,
 }
 
+impl Default for ZeroTrustConfig {
+    /// Every zero-trust control is on: deny by default and assume the breach.
+    fn default() -> Self {
+        Self {
+            default_deny: true,
+            assume_breach: true,
+            microsegmentation: true,
+            continuous_verification: true,
+            least_privilege: true,
+            inspection_required: true,
+        }
+    }
+}
+
 // ============================================================================
 // Implementation
 // ============================================================================

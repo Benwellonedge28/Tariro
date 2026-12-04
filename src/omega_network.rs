@@ -225,7 +225,7 @@ mod tests {
     fn setup_services() -> (OmegaNetworkService, mpsc::Receiver<TelemetryEvent>) {
         let config = AGIConfig::default();
         let (tx, rx) = mpsc::channel(10);
-        let telemetry_logger = TelemetryLogger::new(tx);
+        let telemetry_logger = TelemetryLogger::with_sender(tx);
         (OmegaNetworkService::new(config, telemetry_logger), rx)
     }
 
