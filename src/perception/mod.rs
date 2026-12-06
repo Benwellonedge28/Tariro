@@ -835,7 +835,7 @@ impl SentimentAnalyzer {
 /// Main perception engine
 #[derive(Debug, Clone)]
 pub struct PerceptionEngine {
-    config: PerceptionConfig,
+    pub config: PerceptionConfig,
     stats: PerceptionStats,
 }
 

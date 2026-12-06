@@ -16,7 +16,7 @@ pub struct CommandResult {
 
 /// Terminal Executor for running commands
 pub struct TerminalExecutor {
-    default_timeout_seconds: u64,
+    pub default_timeout_seconds: u64,
 }
 
 impl TerminalExecutor {

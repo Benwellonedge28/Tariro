@@ -690,7 +690,7 @@ pub struct LineEntry {
 /// DWARF generator
 pub struct DwarfGenerator {
     /// Target DWARF version
-    version: DwarfVersion,
+    pub version: DwarfVersion,
     /// Compilation unit
     compile_unit: Option<Die>,
     /// Abbreviation table
@@ -1250,7 +1250,7 @@ mod tests {
         let mut gen = DwarfGenerator::new(DwarfVersion::V4);
         gen.add_source_file("test.tumc", "/src/test.tumc");
 
-        let cu = gen.start_compile_unit("test.tumc", 12); // Rust-like
+        let _cu = gen.start_compile_unit("test.tumc", 12); // Rust-like
 
         let sections = gen.generate();
         assert!(sections.contains_key(&DwarfSection::Abbrev));

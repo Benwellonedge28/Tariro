@@ -72,7 +72,7 @@ pub struct Optimizer {
     /// Inline threshold (instructions)
     inline_threshold: usize,
     /// Maximum loop unroll factor
-    max_unroll_factor: usize,
+    pub max_unroll_factor: usize,
 }
 
 impl Optimizer {

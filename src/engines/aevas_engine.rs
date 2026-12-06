@@ -115,7 +115,7 @@ impl AevasEngine {
             .ethical_ai_frameworks_rag_db
             .get("AI_Ethics_Guidelines_EU_High_Level_Expert_Group")
         {
-            format!(
+            let _ = format!(
                 "EAF RAG insight for drift detection: {}. Events count: {}",
                 eaf_info,
                 monitored_events.len()
@@ -156,7 +156,7 @@ impl AevasEngine {
             .value_alignment_problem_research_rag_db
             .get("Inverse_Reinforcement_Learning_for_Value_Alignment")
         {
-            format!(
+            let _ = format!(
                 "VAPR RAG insight for proposal: {}. Drift: '{}'",
                 vapr_info, drift_report.root_cause_hypothesis
             );
@@ -165,7 +165,7 @@ impl AevasEngine {
             .moral_philosophy_legal_societal_norms_rag_db
             .get("Deontology_and_Consequentialism_in_AI_Ethics")
         {
-            format!(
+            let _ = format!(
                 "MPLSN RAG insight for proposal: {}. Drift: '{}'",
                 mp_lsn_info, drift_report.violated_principle_id
             );
@@ -260,7 +260,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Ethical & Value Alignment System (AEVAS) Demonstration ---");
 
     let aevas_engine = AevasEngine::new();

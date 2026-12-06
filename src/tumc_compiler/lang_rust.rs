@@ -595,7 +595,7 @@ impl RustLexer {
                         self.advance();
                         if self.current_char() == Some('=') {
                             self.advance();
-                            RustTokenType::LtEq;
+                            let _ = RustTokenType::LtEq;
                         }
                         RustTokenType::Lt
                     }
@@ -1303,7 +1303,7 @@ impl RustParser {
         self.tokens.get(self.pos).unwrap_or(&EOF_TOKEN)
     }
 
-    fn peek(&self, offset: usize) -> &RustToken {
+    pub fn peek(&self, offset: usize) -> &RustToken {
         self.tokens.get(self.pos + offset).unwrap_or(&EOF_TOKEN)
     }
 

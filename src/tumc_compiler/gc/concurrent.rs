@@ -155,7 +155,7 @@ pub struct CardTable {
     cards: Vec<u8>,
     card_size: usize,
     heap_start: *mut u8,
-    heap_size: usize,
+    pub heap_size: usize,
 }
 
 impl CardTable {

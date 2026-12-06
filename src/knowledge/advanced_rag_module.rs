@@ -264,7 +264,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Advanced RAG Contextualization & Synthesis Demonstration ---");
 
     // 1. Create a conceptual Knowledge Base and Knowledge Graph

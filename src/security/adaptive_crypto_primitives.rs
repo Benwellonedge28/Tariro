@@ -241,7 +241,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Self-Modifying & Hardening Cryptographic Primitives Demonstration ---");
 
     let mut crypto_manager = AdaptiveCryptoManager::new();

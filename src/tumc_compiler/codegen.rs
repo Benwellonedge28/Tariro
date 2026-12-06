@@ -326,7 +326,7 @@ pub struct CodeGen {
     /// Next local index
     next_local: u32,
     /// Optimization level
-    opt_level: OptimizationLevel,
+    pub opt_level: OptimizationLevel,
     /// Debug info
     emit_debug: bool,
 }

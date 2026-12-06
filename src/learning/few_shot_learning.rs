@@ -94,7 +94,7 @@ pub struct MetaLearningState {
 pub struct PrototypicalNetworks {
     // Embedding function
     embedding_dim: usize,
-    hidden_dim: usize,
+    pub hidden_dim: usize,
 
     // Class prototypes
     class_prototypes: HashMap<String, Vec<f32>>,
@@ -386,7 +386,7 @@ pub struct MAML {
     meta_parameters: Vec<f32>,
 
     // Task-specific parameters
-    task_adaptation: HashMap<String, Vec<f32>>,
+    pub task_adaptation: HashMap<String, Vec<f32>>,
 
     // Configuration
     config: MAMLConfig,
@@ -573,7 +573,7 @@ impl MAML {
 
 /// Matching Networks for few-shot learning
 pub struct MatchingNetworks {
-    embedding_fn: Box<dyn Fn(&[f32]) -> Vec<f32>>,
+    pub embedding_fn: Box<dyn Fn(&[f32]) -> Vec<f32>>,
     attention_fn: AttentionFn,
     support_set: Vec<(Vec<f32>, String)>,
 }

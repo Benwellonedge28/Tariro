@@ -12,7 +12,7 @@ pub struct DocGenerator {
     /// Include private items
     include_private: bool,
     /// Include source code
-    include_source: bool,
+    pub include_source: bool,
     /// Highlight syntax
     highlight_syntax: bool,
 }

@@ -255,14 +255,14 @@ pub struct PlanMetrics {
 /// Hierarchical Task Network Planner
 pub struct HTNPlanner {
     domain: Option<HTNDomain>,
-    cache: PlanCache,
+    pub cache: PlanCache,
     config: HTNConfig,
     stats: PlannerStats,
 }
 
 #[derive(Debug, Clone, Default)]
 pub struct PlanCache {
-    plans: HashMap<String, Vec<HTNPlan>>,
+    pub plans: HashMap<String, Vec<HTNPlan>>,
     state_cache: HashMap<String, WorldState>,
 }
 
@@ -317,7 +317,7 @@ struct PlanningState {
     plan: Vec<PlanAction>,
     current_time: f32,
     total_cost: f32,
-    decomposition: Vec<DecompositionNode>,
+    pub decomposition: Vec<DecompositionNode>,
 }
 
 impl PlanningState {
@@ -574,7 +574,7 @@ impl HTNPlanner {
     }
 
     /// Apply action to state
-    fn apply_action(&mut self, _action: PlanAction) {
+    pub fn apply_action(&mut self, _action: PlanAction) {
         // This would apply effects to state
         // Implementation depends on domain specifics
     }

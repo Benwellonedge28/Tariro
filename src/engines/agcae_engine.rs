@@ -146,7 +146,7 @@ impl AgcaeEngine {
             .user_feedback_analysis_rag_db
             .get("A/B_Testing_Methodologies")
         {
-            format!(
+            let _ = format!(
                 "Parameter Adaptation RAG insight: {}. Context keywords: {:?}",
                 strategy, current_context.relevant_keywords
             );
@@ -239,7 +239,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!(
         "\n--- Autonomous Generative Content Adaptation & Evolution (AGCAE) Demonstration ---"
     );

@@ -262,7 +262,7 @@ impl BPETokenizer {
         text.bytes().map(|b| format!("{:02x}", b)).collect()
     }
 
-    fn get_stats(&self, pairs: &[(String, String)]) -> HashMap<(String, String), usize> {
+    pub fn get_stats(&self, pairs: &[(String, String)]) -> HashMap<(String, String), usize> {
         let mut stats = HashMap::new();
         for pair in pairs {
             *stats.entry(pair.clone()).or_insert(0) += 1;

@@ -497,7 +497,7 @@ mod tests {
 
     #[test]
     fn test_plugin_manager() {
-        let mut manager = PluginManager::new();
+        let manager = PluginManager::new();
         assert_eq!(manager.state, ManagerState::Uninitialized);
     }
 

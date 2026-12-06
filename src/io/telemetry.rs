@@ -283,7 +283,7 @@ impl TelemetryLogger {
         .await;
     }
 
-    async fn process_log_entry(&self, entry: TelemetryLogEntry) {
+    pub async fn process_log_entry(&self, entry: TelemetryLogEntry) {
         // In a real system, this would:
         // 1. Store the event in a database (e.g., MongoDB, Elasticsearch)
         // 2. Send to external monitoring systems (e.g., Prometheus, Grafana, SIEM)

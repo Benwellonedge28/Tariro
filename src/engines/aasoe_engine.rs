@@ -143,7 +143,7 @@ impl AASOEEngine {
             .architectural_patterns_rag_db
             .get("microservices_vs_monolith_tradeoffs")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for architectural patterns: '{}'",
                 ap.chars().take(100).collect::<String>()
             );
@@ -152,7 +152,7 @@ impl AASOEEngine {
             .algorithm_design_principles_rag_db
             .get("dynamic_programming_and_greedy_algorithms_analysis")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for algorithm design: '{}'",
                 adp.chars().take(100).collect::<String>()
             );
@@ -257,7 +257,7 @@ mod tests {
         }];
         let demands = vec!["high_concurrency_demand".to_string()];
 
-        let (updated_arch, actions) = engine.evolve_architecture_rag(current_arch, demands);
+        let (updated_arch, _actions) = engine.evolve_architecture_rag(current_arch, demands);
         assert!(!updated_arch.is_empty());
 
         let report = engine.generate_aasoe_report_rag(10, 5, 0.15);
@@ -265,7 +265,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Architectural Self-Optimization & Evolution (RAG-Driven) Demonstration ---");
 
     let aasoe_engine = AASOEEngine::new();

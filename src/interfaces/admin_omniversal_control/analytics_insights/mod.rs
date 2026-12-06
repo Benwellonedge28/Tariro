@@ -877,7 +877,7 @@ mod tests {
         let service = AnalyticsService::new(100);
 
         // Add normal values
-        for i in 0..5 {
+        for _i in 0..5 {
             let dp = AnalyticsDataPoint::new(
                 "test_metric".to_string(),
                 MetricCategory::Performance,

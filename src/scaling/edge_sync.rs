@@ -359,7 +359,7 @@ pub struct EdgeCloudSync {
     policy: SyncPolicy,
 
     /// Sync history
-    history: VecDeque<SyncResult>,
+    pub history: VecDeque<SyncResult>,
 
     /// Pending deltas
     pending_deltas: VecDeque<KnowledgeDelta>,

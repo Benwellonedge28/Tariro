@@ -70,7 +70,7 @@ pub struct LSPResponse<T> {
 /// LSP Client for communicating with language servers
 pub struct LSPClient {
     command: Vec<String>,
-    port: Option<u16>,
+    pub port: Option<u16>,
     process: Option<std::process::Child>,
 }
 
@@ -222,7 +222,7 @@ impl LSPClient {
     }
 
     /// Send a request to the LSP server
-    fn send_request(&mut self, request: LSPRequest) -> Result<String, String> {
+    pub fn send_request(&mut self, request: LSPRequest) -> Result<String, String> {
         let json = serde_json::to_string(&request)
             .map_err(|e| format!("Failed to serialize request: {}", e))?;
 

@@ -202,7 +202,7 @@ impl AddmmEngine {
             .chemical_databases_biological_pathways_rag_db
             .get("ChEMBL_Database_Extract")
         {
-            format!(
+            let _ = format!(
                 "CDBP RAG insight for interaction analysis: {}. Molecule: '{}'",
                 cdbp_info, simulation.target_molecule_id
             );
@@ -274,7 +274,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Accelerated Drug Discovery & Molecular Modeling (ADDMM) Demonstration ---");
 
     let addmm_engine = AddmmEngine::new();

@@ -202,7 +202,7 @@ pub struct WorkingMemoryStore {
     item_index: HashMap<String, usize>,
 
     // Attention
-    attention_mechanisms: Vec<AttentionMechanism>,
+    pub attention_mechanisms: Vec<AttentionMechanism>,
     current_attention_focus: Option<String>,
     attention_window: Vec<String>,
 
@@ -353,7 +353,7 @@ pub struct WorkingMemoryStats {
 // ============================================================================
 
 #[derive(Clone)]
-struct PrioritizedItem {
+pub struct PrioritizedItem {
     item: WorkingMemoryItem,
     priority: f32,
 }

@@ -239,11 +239,11 @@ impl AuditEntry {
 /// Sandbox
 pub struct Sandbox {
     /// Allowed operations
-    allowed_ops: HashSet<AllowedOp>,
+    pub allowed_ops: HashSet<AllowedOp>,
     /// Resource limits
-    limits: ResourceLimits,
+    pub limits: ResourceLimits,
     /// Syscall filter
-    syscall_filter: SyscallFilter,
+    pub syscall_filter: SyscallFilter,
 }
 
 impl Default for Sandbox {
@@ -274,7 +274,7 @@ impl Sandbox {
     }
 
     /// Enter sandbox
-    pub fn enter(&self) -> SandboxGuard {
+    pub fn enter(&self) -> SandboxGuard<'_> {
         SandboxGuard { sandbox: self, start_time: std::time::Instant::now() }
     }
 }
@@ -351,7 +351,7 @@ impl SyscallFilter {
 
 /// Sandbox guard
 pub struct SandboxGuard<'a> {
-    sandbox: &'a Sandbox,
+    pub sandbox: &'a Sandbox,
     start_time: std::time::Instant,
 }
 

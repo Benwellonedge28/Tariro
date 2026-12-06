@@ -126,7 +126,7 @@ impl AAMGIEngine {
             .ai_architecture_patterns_rag_db
             .get("cnn_architectures_for_cv")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for AI architecture patterns: '{}'",
                 arch_patterns.chars().take(100).collect::<String>()
             );
@@ -135,7 +135,7 @@ impl AAMGIEngine {
             .meta_learning_algorithms_rag_db
             .get("neural_architecture_search_methods")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for meta-learning algorithms: '{}'",
                 meta_learn.chars().take(100).collect::<String>()
             );
@@ -279,7 +279,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous AI Module Generation & Integration (RAG-Driven) Demonstration ---");
 
     let aamgi_engine = AAMGIEngine::new();

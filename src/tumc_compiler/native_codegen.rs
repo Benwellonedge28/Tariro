@@ -461,7 +461,7 @@ pub enum Instruction {
 /// Native code generator
 pub struct NativeCodegen {
     target: Target,
-    functions: HashMap<String, NativeFunction>,
+    pub functions: HashMap<String, NativeFunction>,
     current_func: Option<String>,
     next_vreg: u16,
     label_counter: usize,
@@ -1098,7 +1098,7 @@ mod tests {
     #[test]
     fn test_native_codegen_x86_64() {
         let target = Target::x86_64_linux_gnu();
-        let mut codegen = NativeCodegen::new(target);
+        let codegen = NativeCodegen::new(target);
 
         let func = NativeFunction {
             name: "test".to_string(),

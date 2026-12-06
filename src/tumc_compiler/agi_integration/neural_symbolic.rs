@@ -199,7 +199,7 @@ pub struct NeuralSymbolicEngine {
     pattern_network: NeuralNetwork,
 
     /// Optimization decision network
-    decision_network: NeuralNetwork,
+    pub decision_network: NeuralNetwork,
 
     /// Symbolic rules database
     symbolic_rules: Vec<SymbolicRule>,

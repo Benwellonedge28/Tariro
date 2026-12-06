@@ -231,7 +231,6 @@ impl AGIConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Write;
 
     #[test]
     fn test_default_config() {

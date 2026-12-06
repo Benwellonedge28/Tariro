@@ -125,7 +125,7 @@ pub enum SemanticTense {
 #[derive(Debug, Clone)]
 pub struct SemanticParser {
     lexicon: Arc<RwLock<Lexicon>>,
-    grammar: Arc<RwLock<SemanticGrammar>>,
+    pub grammar: Arc<RwLock<SemanticGrammar>>,
     stats: LanguageStats,
 }
 

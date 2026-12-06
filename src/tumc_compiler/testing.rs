@@ -163,7 +163,7 @@ impl std::error::Error for TestError {}
 /// Test runner
 pub struct TestRunner {
     /// Configuration
-    config: TestConfig,
+    pub config: TestConfig,
     /// Registered suites
     suites: HashMap<String, TestSuite>,
     /// Results

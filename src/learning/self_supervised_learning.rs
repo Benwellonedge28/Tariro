@@ -227,7 +227,7 @@ pub struct TrainingState {
 /// Contrastive learning methods
 pub struct ContrastiveLearner {
     // Student and teacher networks (for BYOL/SimSiam)
-    student_encoder: Option<Encoder>,
+    pub student_encoder: Option<Encoder>,
     teacher_encoder: Option<Encoder>,
 
     // Memory bank for negative samples

@@ -130,7 +130,7 @@ impl AADPSEngine {
             .advanced_privacy_enhancing_technologies_rag_db
             .get("homomorphic_encryption_for_private_computation")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for privacy technologies: '{}'",
                 pet.chars().take(100).collect::<String>()
             );
@@ -139,7 +139,7 @@ impl AADPSEngine {
             .distributed_ledger_for_data_provenance_rag_db
             .get("blockchain_for_immutable_data_lineage")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for data provenance: '{}'",
                 dlp.chars().take(100).collect::<String>()
             );
@@ -228,7 +228,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Advanced Data Privacy & Sovereignty (RAG-Driven) Demonstration ---");
 
     let aadps_engine = AADPSEngine::new();

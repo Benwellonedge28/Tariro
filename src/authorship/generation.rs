@@ -46,7 +46,7 @@ impl Default for GenerationConfig {
 /// Generation engine
 pub struct GenerationEngine {
     config: GenerationConfig,
-    max_length: usize,
+    pub max_length: usize,
 }
 
 impl GenerationEngine {

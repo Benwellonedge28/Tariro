@@ -269,7 +269,7 @@ pub enum PluralForm {
 /// Number formatter
 pub struct NumberFormatter {
     /// Locale
-    locale: Locale,
+    pub locale: Locale,
     /// Decimal separator
     decimal_sep: String,
     /// Group separator
@@ -346,7 +346,7 @@ impl NumberFormatter {
 /// Date formatter
 pub struct DateFormatter {
     /// Locale
-    locale: Locale,
+    pub locale: Locale,
     /// Date format
     date_format: String,
     /// Time format
@@ -471,7 +471,7 @@ pub struct ParseError {
 /// Resource bundle
 pub struct ResourceBundle {
     /// Bundle name
-    name: String,
+    pub name: String,
     /// Locale
     locale: Locale,
     /// Resources

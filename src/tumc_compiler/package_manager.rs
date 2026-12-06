@@ -334,7 +334,7 @@ pub struct Resolver {
     /// Available packages
     registry: PackageRegistry,
     /// Cache directory
-    cache_dir: PathBuf,
+    pub cache_dir: PathBuf,
 }
 
 impl Resolver {
@@ -439,7 +439,7 @@ pub struct Downloader {
     /// Cache directory
     cache: PathBuf,
     /// Concurrent downloads
-    max_concurrent: usize,
+    pub max_concurrent: usize,
 }
 
 impl Downloader {
@@ -500,7 +500,7 @@ pub struct LockedPackage {
 /// Package uploader
 pub struct Uploader {
     /// Registry URL
-    registry_url: String,
+    pub registry_url: String,
     /// API token
     token: Option<String>,
 }

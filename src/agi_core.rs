@@ -84,10 +84,10 @@ mod tests {
 
         // Verify events were sent
         let mut count = 0;
-        while let Some(event) = rx.recv().await {
-            match event {
-                TelemetryEvent::InfoLogged { .. }
-                | TelemetryEvent::WarningOccurred { .. }
+        while let Some(entry) = rx.recv().await {
+            match entry.event {
+                TelemetryEvent::AGIAction { .. }
+                | TelemetryEvent::SystemHealthWarning { .. }
                 | TelemetryEvent::ErrorOccurred { .. } => count += 1,
                 _ => {}
             }

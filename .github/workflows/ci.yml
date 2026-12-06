@@ -72,7 +72,9 @@ jobs:
           config-cache: '{"cache": true}'
 
       - name: Run Clippy checks
-        run: cargo clippy --all-targets --all-features -- -D warnings --config clippy.toml
+        # clippy.toml is picked up automatically from the crate root; passing
+        # --config after -- sends it to clippy-driver, which rejects it.
+        run: cargo clippy --all-targets --all-features -- -D warnings
 
   # ============================================
   # Testing

@@ -146,7 +146,7 @@ impl AAMMCGEngine {
             .generative_models_rag_db
             .get("diffusion_models_for_image_generation_architectures")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for generative models: '{}'",
                 gm.chars().take(100).collect::<String>()
             );
@@ -155,7 +155,7 @@ impl AAMMCGEngine {
             .multimodal_transformers_rag_db
             .get("multimodal_fusion_for_coherent_narration_models")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for multimodal transformers: '{}'",
                 mmt.chars().take(100).collect::<String>()
             );
@@ -257,7 +257,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!(
         "\n--- Autonomous Advanced Multi-Modal Content Generation (RAG-Driven) Demonstration ---"
     );

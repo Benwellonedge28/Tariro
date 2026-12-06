@@ -49,7 +49,7 @@ pub enum DynamicValue {
 /// Partial evaluator
 pub struct PartialEvaluator {
     static_env: HashMap<ValueId, StaticValue>,
-    dynamic_env: HashMap<ValueId, DynamicValue>,
+    pub dynamic_env: HashMap<ValueId, DynamicValue>,
     inline_threshold: usize,
     max_depth: usize,
 }

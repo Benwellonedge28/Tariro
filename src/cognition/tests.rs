@@ -5,7 +5,6 @@
 #[cfg(test)]
 mod consciousness_tests {
     use super::super::consciousness::*;
-    use super::super::*;
 
     // ==========================================================================
     // Thought Tests
@@ -252,7 +251,6 @@ mod consciousness_tests {
 #[cfg(test)]
 mod working_memory_tests {
     use super::super::working_memory::*;
-    use super::super::*;
 
     // ==========================================================================
     // Mental Item Tests
@@ -506,7 +504,6 @@ mod working_memory_tests {
 #[cfg(test)]
 mod world_model_tests {
     use super::super::world_model::*;
-    use super::super::*;
     use std::collections::HashMap;
     use std::sync::atomic::Ordering;
 
@@ -827,7 +824,6 @@ mod world_model_tests {
 #[cfg(test)]
 mod motivation_tests {
     use super::super::motivation::*;
-    use super::super::*;
 
     // ==========================================================================
     // Drive Tests
@@ -1074,8 +1070,6 @@ mod motivation_tests {
 #[cfg(test)]
 mod cognition_engine_tests {
     use super::super::cognition_engine::*;
-    use super::super::working_memory::*;
-    use super::super::*;
 
     // ==========================================================================
     // Engine Creation Tests

@@ -211,7 +211,7 @@ impl CompilerProfiler {
     }
 
     /// Get scoped timer
-    pub fn timer(&mut self, phase: impl Into<String>) -> ScopedTimer {
+    pub fn timer(&mut self, phase: impl Into<String>) -> ScopedTimer<'_> {
         ScopedTimer::new(self, phase)
     }
 }

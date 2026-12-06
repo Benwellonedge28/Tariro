@@ -130,7 +130,7 @@ impl ACSMOEngine {
             .self_modification_guidelines_rag_db
             .get("safe_refactoring_patterns")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for self-modification guidelines: '{}'",
                 guidelines.chars().take(100).collect::<String>()
             );
@@ -139,7 +139,7 @@ impl ACSMOEngine {
             .genetic_programming_algorithms_rag_db
             .get("syntax_tree_mutation_operators")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for genetic programming: '{}'",
                 gp_algo.chars().take(100).collect::<String>()
             );
@@ -273,7 +273,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!(
         "\n--- Autonomous Code Self-Modification & Optimization (RAG-Driven) Demonstration ---"
     );

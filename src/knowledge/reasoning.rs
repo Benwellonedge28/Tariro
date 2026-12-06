@@ -262,7 +262,7 @@ pub struct ReasoningEngine {
     rules: Vec<InferenceRule>,
 
     /// Forward chaining agenda
-    agenda: VecDeque<Fact>,
+    pub agenda: VecDeque<Fact>,
 
     /// Statistics
     stats: ReasoningStats,

@@ -122,7 +122,7 @@ impl AGITAEngine {
             .natural_language_processing_rag_db
             .get("advanced_text_summarization_models")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for NLP: '{}'",
                 nlp.chars().take(100).collect::<String>()
             );
@@ -131,7 +131,7 @@ impl AGITAEngine {
             .market_analysis_techniques_rag_db
             .get("algorithmic_trading_strategies_for_trend_detection")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for market analysis: '{}'",
                 mat.chars().take(100).collect::<String>()
             );
@@ -246,7 +246,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!(
         "\n--- Autonomous Global Intelligence & Trend Analysis (RAG-Driven) Demonstration ---"
     );

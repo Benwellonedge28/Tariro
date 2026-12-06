@@ -1252,7 +1252,7 @@ mod tests {
             Operation::Alloca(_, _)
         ));
 
-        let load = builder.build_load(alloca, IrType::Int32);
+        let _load = builder.build_load(alloca, IrType::Int32);
         assert!(matches!(
             builder.instructions[1].op,
             Operation::Load(_, _, _, _)

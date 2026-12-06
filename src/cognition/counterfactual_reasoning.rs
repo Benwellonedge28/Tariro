@@ -135,7 +135,7 @@ pub struct CounterfactualEngine {
     counterfactuals: VecDeque<CounterfactualReasoning>,
 
     // Reasoning strategies
-    strategies: Vec<ReasoningStrategy>,
+    pub strategies: Vec<ReasoningStrategy>,
 
     // Configuration
     config: CFConfig,

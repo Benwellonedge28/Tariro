@@ -16,7 +16,7 @@ pub struct Repl {
     /// Variables
     variables: HashMap<String, Value>,
     /// Type context
-    type_context: TypeContext,
+    pub type_context: TypeContext,
     /// Configuration
     config: ReplConfig,
     /// Multi-line input buffer
@@ -147,7 +147,6 @@ impl Repl {
                         match self.handle_command(trimmed) {
                             ReplCommand::Continue => continue,
                             ReplCommand::Exit => break,
-                            ReplCommand::Ok => {}
                         }
                     } else {
                         // Add to history
@@ -426,7 +425,6 @@ Expressions:
 enum ReplCommand {
     Continue,
     Exit,
-    Ok,
 }
 
 /// REPL result

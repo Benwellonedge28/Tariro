@@ -592,11 +592,12 @@ pub use crate::knowledge::commonsense::Hypothetical;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::Ordering;
 
     #[test]
     fn test_mind_creation() {
         let mind = TariroMind::new();
-        assert_eq!(mind.stats.queries_processed, 0);
+        assert_eq!(mind.stats.queries_processed.load(Ordering::Relaxed), 0);
     }
 
     #[test]
@@ -632,7 +633,7 @@ mod tests {
 
         let result = mind.learn_fact(fact);
         assert!(result.is_ok());
-        assert_eq!(mind.stats.facts_learned, 1);
+        assert_eq!(mind.stats.facts_learned.load(Ordering::Relaxed), 1);
     }
 
     #[test]
@@ -668,7 +669,7 @@ mod tests {
         let query = Query::new().with_subject(EntityId::new("A"));
 
         let result = mind.query(query);
-        assert_eq!(mind.stats.queries_processed, 1);
+        assert_eq!(mind.stats.queries_processed.load(Ordering::Relaxed), 1);
     }
 
     #[test]

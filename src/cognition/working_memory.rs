@@ -303,7 +303,7 @@ impl ChunkId {
 }
 
 /// How items are bound together
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BindingType {
     /// Associated together
     Associative,

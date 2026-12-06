@@ -14,7 +14,7 @@ pub struct Scheduler {
     /// Ready queue
     ready_queue: Arc<Mutex<VecDeque<TaskHandle>>>,
     /// Running tasks
-    running: Arc<Mutex<Vec<TaskId>>>,
+    pub running: Arc<Mutex<Vec<TaskId>>>,
     /// Completed tasks
     completed: Arc<Mutex<Vec<TaskId>>>,
     /// Task counter
@@ -151,7 +151,7 @@ static VTABLE: RawWakerVTable = RawWakerVTable::new(
 /// Channel for task communication
 pub struct Channel<T> {
     /// Internal state
-    state: Arc<ChannelState<T>>,
+    pub state: Arc<ChannelState<T>>,
 }
 
 /// Channel state
@@ -159,7 +159,7 @@ struct ChannelState<T> {
     /// Queue
     queue: Mutex<VecDeque<T>>,
     /// Senders count
-    senders: Mutex<usize>,
+    pub senders: Mutex<usize>,
     /// Receivers count
     receivers: Mutex<usize>,
     /// Closed flag
@@ -336,7 +336,7 @@ pub enum TryRecvError {
 /// Thread pool
 pub struct ThreadPool {
     /// Workers
-    workers: Vec<Worker>,
+    pub workers: Vec<Worker>,
     /// Task sender
     sender: Sender<Job>,
 }
@@ -371,7 +371,7 @@ impl ThreadPool {
 
 /// Worker thread
 struct Worker {
-    handle: JoinHandle<()>,
+    pub handle: JoinHandle<()>,
 }
 
 impl Worker {
@@ -380,7 +380,6 @@ impl Worker {
             while let Ok(job) = receiver.recv() {
                 match job {
                     Job::New(f) => f(),
-                    Job::Close => break,
                 }
             }
         });
@@ -392,7 +391,6 @@ impl Worker {
 /// Job for thread pool
 enum Job {
     New(Box<dyn FnOnce() + Send>),
-    Close,
 }
 
 /// Thread ID
@@ -422,7 +420,7 @@ pub struct AsyncMutex<T> {
     /// Inner value
     inner: Arc<Mutex<T>>,
     /// Waiters
-    waiters: Arc<RwLock<VecDeque<Waker>>>,
+    pub waiters: Arc<RwLock<VecDeque<Waker>>>,
 }
 
 impl<T> AsyncMutex<T> {
@@ -442,7 +440,7 @@ impl<T> AsyncMutex<T> {
 
 /// Async mutex guard
 pub struct AsyncMutexGuard<'a, T> {
-    mutex: &'a AsyncMutex<T>,
+    pub mutex: &'a AsyncMutex<T>,
     /// The lock this guard holds
     guard: std::sync::MutexGuard<'a, T>,
 }
@@ -481,8 +479,6 @@ enum OnceCellState<T> {
     Processing,
     /// Initialized with value
     Initialized(T),
-    /// Poisoned
-    Poisoned,
 }
 
 impl<T> OnceCell<T> {
@@ -566,7 +562,7 @@ impl<T> AsyncRwLock<T> {
 
 /// Read guard
 pub struct AsyncRwLockReadGuard<'a, T> {
-    lock: &'a AsyncRwLock<T>,
+    pub lock: &'a AsyncRwLock<T>,
     /// The lock this guard holds
     guard: std::sync::RwLockReadGuard<'a, T>,
 }
@@ -581,7 +577,7 @@ impl<T> std::ops::Deref for AsyncRwLockReadGuard<'_, T> {
 
 /// Write guard
 pub struct AsyncRwLockWriteGuard<'a, T> {
-    lock: &'a AsyncRwLock<T>,
+    pub lock: &'a AsyncRwLock<T>,
     /// The lock this guard holds
     guard: std::sync::RwLockWriteGuard<'a, T>,
 }

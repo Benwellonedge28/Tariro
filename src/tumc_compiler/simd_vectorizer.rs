@@ -220,7 +220,7 @@ pub struct SimdVectorizer {
     /// Available vector widths
     available_widths: Vec<VectorWidth>,
     /// Vectorization cost model
-    cost_model: SimdCostModel,
+    pub cost_model: SimdCostModel,
     /// Statistics
     stats: SimdStats,
 }

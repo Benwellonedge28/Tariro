@@ -244,7 +244,7 @@ pub struct CommonsenseKB {
     general: Vec<CommonsenseRule>,
 
     /// Knowledge graph reference
-    kb: Arc<RwLock<KnowledgeGraph>>,
+    pub kb: Arc<RwLock<KnowledgeGraph>>,
 }
 
 impl CommonsenseKB {
@@ -591,7 +591,7 @@ impl CommonsenseKB {
 /// The common sense reasoning engine
 pub struct CommonSenseEngine {
     /// Knowledge base
-    kb: Arc<RwLock<KnowledgeGraph>>,
+    pub kb: Arc<RwLock<KnowledgeGraph>>,
 
     /// Common sense knowledge
     commonsense: CommonsenseKB,
@@ -615,6 +615,16 @@ impl CommonSenseEngine {
     }
 
     /// Infer consequences of a situation
+    /// Register a commonsense rule with the knowledge base
+    pub fn add_rule(&mut self, rule: CommonsenseRule) {
+        self.commonsense.add_rule(rule);
+    }
+
+    /// The rules of the knowledge base for a domain
+    pub fn get_rules(&self, domain: Domain) -> &[CommonsenseRule] {
+        self.commonsense.get_rules(domain)
+    }
+
     pub fn infer_consequences(&self, situation: &Situation) -> Vec<Inference> {
         let mut inferences = Vec::new();
 

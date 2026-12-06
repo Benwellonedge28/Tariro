@@ -9,7 +9,7 @@ pub struct AdaptiveOptimizer {
     /// Optimization decisions
     decisions: HashMap<FunctionId, OptDecision>,
     /// Compilation planner
-    planner: CompilationPlanner,
+    pub planner: CompilationPlanner,
 }
 
 #[derive(Debug, Clone)]

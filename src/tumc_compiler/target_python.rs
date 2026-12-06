@@ -290,7 +290,7 @@ pub struct PythonBytecodeCompiler {
     /// Variable names (local)
     varnames: Vec<String>,
     /// Free variables
-    freevars: Vec<String>,
+    pub freevars: Vec<String>,
     /// Cell variables
     cellvars: Vec<String>,
     /// Current stack size

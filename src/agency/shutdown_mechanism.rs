@@ -96,7 +96,7 @@ pub struct ShutdownManager {
     cleanup_handlers: Vec<CleanupHandler>,
 
     // Configuration
-    config: ShutdownConfig,
+    pub config: ShutdownConfig,
 
     // Resources to clean up
     resources: RwLock<Vec<Resource>>,
@@ -521,7 +521,7 @@ mod tests {
 
     #[test]
     fn test_shutdown_cannot_cancel_late() {
-        let manager = ShutdownManager::new();
+        let _manager = ShutdownManager::new();
 
         // Graceful shutdown cannot be cancelled after halfway
         // (Implementation would track phases completed)

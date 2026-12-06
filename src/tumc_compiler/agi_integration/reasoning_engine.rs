@@ -98,7 +98,7 @@ pub enum EffectType {
 
 /// Cognitive reasoning engine
 pub struct CognitiveReasoningEngine {
-    max_depth: usize,
+    pub max_depth: usize,
     reasoning_cache: HashMap<String, Vec<ReasoningStep>>,
     causal_graphs: HashMap<String, CausalGraph>,
     problem_history: VecDeque<DecomposedProblem>,

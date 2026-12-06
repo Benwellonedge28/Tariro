@@ -268,7 +268,7 @@ pub struct ComponentBuilder {
     /// Core modules
     core_modules: Vec<CoreModule>,
     /// Component definitions
-    component_defs: Vec<ComponentTypeDef>,
+    pub component_defs: Vec<ComponentTypeDef>,
 }
 
 impl ComponentBuilder {

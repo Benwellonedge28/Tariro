@@ -1544,7 +1544,7 @@ impl Parser {
     }
 
     /// Check identifier matches
-    fn check_identifier(&self, name: &str) -> bool {
+    pub fn check_identifier(&self, name: &str) -> bool {
         if let TokenKind::Identifier(n) = &self.peek().kind {
             n == name
         } else {

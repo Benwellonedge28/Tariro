@@ -101,7 +101,7 @@ pub struct CognitiveCompiler {
     stats: CognitiveCompilerStats,
 
     /// Cached results
-    cache: HashMap<String, CognitiveCompilationResult>,
+    pub cache: HashMap<String, CognitiveCompilationResult>,
 }
 
 #[derive(Debug, Clone, Default)]

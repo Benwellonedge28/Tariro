@@ -100,7 +100,7 @@ use std::collections::HashMap;
 /// Main compiler instance
 pub struct Compiler {
     /// Source language
-    source_language: SourceLanguage,
+    pub source_language: SourceLanguage,
 
     /// Target platform
     target_platform: TargetPlatform,
@@ -288,7 +288,7 @@ pub enum SymbolKind {
 #[derive(Debug, Clone, Default)]
 pub struct TypeContext {
     /// Current scope level
-    scope_level: u32,
+    pub scope_level: u32,
 
     /// Available types
     types: HashMap<String, Type>,

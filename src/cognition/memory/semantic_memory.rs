@@ -192,7 +192,7 @@ pub struct SemanticMemoryStore {
     reverse_adjacency: HashMap<String, HashSet<String>>,
 
     // Spreading activation
-    activation_cache: HashMap<String, f32>,
+    pub activation_cache: HashMap<String, f32>,
 
     // Configuration
     config: SemanticConfig,
@@ -780,7 +780,7 @@ pub struct InferenceResult {
     pub path: Vec<String>,
 }
 
-fn generate_id() -> String {
+pub fn generate_id() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)

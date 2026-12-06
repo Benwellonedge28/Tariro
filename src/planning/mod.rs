@@ -868,7 +868,7 @@ impl MCTSPlanner {
         None
     }
 
-    fn select<'a>(&self, node: &'a MCTSNode) -> &'a MCTSNode {
+    pub fn select<'a>(&self, node: &'a MCTSNode) -> &'a MCTSNode {
         let mut current = node;
 
         while !current.children.is_empty()

@@ -175,9 +175,6 @@ impl PointsToAnalysis {
             Constraint::Store(_ptr, _val) => {
                 // Would handle field-sensitive stores
             }
-            Constraint::Load(_ptr, _loc) => {
-                // Would handle field-sensitive loads
-            }
         }
         false
     }
@@ -275,7 +272,6 @@ enum Constraint {
     Allocate(ValueId, PointsToLocation),
     Copy(ValueId, ValueId),
     Store(ValueId, ValueId),
-    Load(ValueId, PointsToLocation),
 }
 
 use std::collections::HashMap;

@@ -225,7 +225,7 @@ pub struct TieredJit {
     /// Interpreter
     interpreter: Interpreter,
     /// Baseline compiler
-    baseline: BaselineCompiler,
+    pub baseline: BaselineCompiler,
     /// Optimizing compiler
     optimizing: OptimizingCompiler,
     /// Current tier per function
@@ -375,7 +375,7 @@ pub struct JitProfiler {
     /// Hot functions
     hot_functions: Vec<HotFunction>,
     /// Cold code regions
-    cold_regions: Vec<ColdRegion>,
+    pub cold_regions: Vec<ColdRegion>,
 }
 
 #[derive(Debug)]

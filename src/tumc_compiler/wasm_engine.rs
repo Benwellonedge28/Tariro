@@ -357,7 +357,7 @@ pub struct WasmEngine {
     /// Globals
     globals: Vec<WasmValue>,
     /// Tables
-    tables: Vec<WasmTable>,
+    pub tables: Vec<WasmTable>,
     /// Memory
     memory: WasmMemory,
     /// Call stack limit
@@ -685,7 +685,7 @@ impl WasmEngine {
     }
 
     /// Pop i64 from stack
-    fn pop_i64(&mut self) -> Result<i64, WasmError> {
+    pub fn pop_i64(&mut self) -> Result<i64, WasmError> {
         self.operand_stack
             .pop()
             .and_then(|v| v.as_i64())

@@ -206,7 +206,7 @@ pub enum WatchType {
 
 /// Debugger
 pub struct Debugger {
-    port: u16,
+    pub port: u16,
     breakpoints: HashMap<u64, Breakpoint>,
     watchpoints: Vec<Watchpoint>,
     state: DebuggerState,

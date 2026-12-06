@@ -213,7 +213,7 @@ pub struct FederatedProtocol {
     min_peers: usize,
 
     /// Sync frequency (seconds)
-    sync_frequency_s: u32,
+    pub sync_frequency_s: u32,
 
     /// Configuration
     config: FederatedConfig,

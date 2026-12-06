@@ -164,7 +164,7 @@ impl AdmcEngine {
             .behavioral_psychology_of_attackers_threat_intelligence_polymorphic_code_rag_db
             .get("Psychological_Biases_of_Human_Attackers_and_Their_Exploitation")
         {
-            format!(
+            let _ = format!(
                 "BPATI RAG insight for TTP analysis: {}. Logs: {:?}",
                 bpati_info,
                 interaction_logs.len()
@@ -196,7 +196,7 @@ impl AdmcEngine {
             .cyber_deception_honeypots_game_theory_rag_db
             .get("Game_Theory_for_Optimal_Deception_Strategy_Design")
         {
-            format!(
+            let _ = format!(
                 "CDHGT RAG insight for strategy adaptation: {}. Strategy: '{}'",
                 cdhgt_info, current_strategy.name
             );
@@ -260,7 +260,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Deception & Misdirection for Containment (ADMC) Demonstration ---");
 
     let admc_engine = AdmcEngine::new();

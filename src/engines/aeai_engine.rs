@@ -144,7 +144,7 @@ impl AeaiEngine {
             .evolutionary_computation_theory_rag_db
             .get("Genetic_Algorithms_Principles")
         {
-            format!(
+            let _ = format!(
                 "ECT RAG insight for genetic operations: {}. Population size: {}",
                 ect_info,
                 current_population.individuals.len()
@@ -201,7 +201,7 @@ impl AeaiEngine {
             .multi_objective_optimization_rag_db
             .get("Pareto_Optimality_in_Multi_Objective_Problems")
         {
-            format!(
+            let _ = format!(
                 "MOO RAG insight for config evolution: {}. Current config: '{}'",
                 moo_info, current_config_summary
             );
@@ -210,7 +210,7 @@ impl AeaiEngine {
             .neuro_evolution_rag_db
             .get("Evolving_Neural_Network_Architectures")
         {
-            format!(
+            let _ = format!(
                 "NE RAG insight for config evolution: {}. Current config: '{}'",
                 ne_info, current_config_summary
             );
@@ -235,7 +235,7 @@ mod tests {
 
     #[test]
     fn test_aeai_engine_flow() {
-        let mut engine = AeaiEngine::new();
+        let engine = AeaiEngine::new();
 
         let mut population = engine.initialize_population_simd(10, 5);
         assert_eq!(population.individuals.len(), 10);
@@ -257,7 +257,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Evolutionary Algorithm Integration (AEAI) Demonstration ---");
 
     let aeai_engine = AeaiEngine::new();

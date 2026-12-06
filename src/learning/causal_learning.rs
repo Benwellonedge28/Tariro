@@ -132,7 +132,7 @@ pub struct CausalStructure {
 /// Causal structure learner using PC algorithm
 pub struct CausalLearner {
     // Statistical tests
-    statistical_tests: HashMap<String, StatisticalTest>,
+    pub statistical_tests: HashMap<String, StatisticalTest>,
 
     // Conditional independence tests
     ci_tests: Vec<ConditionalIndependenceTest>,
@@ -918,7 +918,7 @@ pub enum IdentificationMethod {
     NotIdentifiable,
 }
 
-fn generate_id() -> String {
+pub fn generate_id() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)

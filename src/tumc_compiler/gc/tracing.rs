@@ -189,7 +189,7 @@ impl Default for GcConfig {
 
 /// GC handle for runtime integration
 pub struct GcHandle {
-    config: GcConfig,
+    pub config: GcConfig,
     collector: Box<dyn GarbageCollector>,
 }
 

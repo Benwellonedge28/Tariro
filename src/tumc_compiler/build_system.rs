@@ -200,12 +200,12 @@ pub struct BuildCache {
     /// Fingerprint cache
     fingerprints: HashMap<u64, CacheEntry>,
     /// Cache directory
-    dir: PathBuf,
+    pub dir: PathBuf,
 }
 
 #[derive(Debug, Clone)]
 struct CacheEntry {
-    fingerprint: u64,
+    pub fingerprint: u64,
     output: PathBuf,
     compile_time: Duration,
     exit_code: i32,
@@ -288,7 +288,7 @@ pub struct BuildDriver {
     /// Cache
     cache: BuildCache,
     /// Compilation queue
-    queue: Arc<RwLock<Vec<BuildUnit>>>,
+    pub queue: Arc<RwLock<Vec<BuildUnit>>>,
     /// Active compilations
     active: Arc<RwLock<HashSet<BuildUnit>>>,
     /// Results

@@ -175,6 +175,12 @@ impl Property {
     pub fn new(name: impl Into<String>, value: Value) -> Self {
         Property { name: name.into(), value, confidence: Probability::certain() }
     }
+
+    /// Set the confidence of the property
+    pub fn with_confidence(mut self, prob: Probability) -> Self {
+        self.confidence = prob;
+        self
+    }
 }
 
 // ============================================================================

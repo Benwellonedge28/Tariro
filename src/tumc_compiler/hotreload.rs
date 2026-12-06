@@ -85,7 +85,7 @@ pub struct HotReloadManager {
     /// File watcher
     watcher: FileWatcher,
     /// Change buffer
-    changes: Arc<RwLock<Vec<ChangeRecord>>>,
+    pub changes: Arc<RwLock<Vec<ChangeRecord>>>,
     /// State cache
     state_cache: Arc<RwLock<HashMap<String, Vec<u8>>>>,
     /// Last reload time
@@ -216,7 +216,7 @@ impl HotReloadManager {
     }
 
     /// Restore state
-    fn restore_state(&self) {
+    pub fn restore_state(&self) {
         if let Some(serializer) = &self.serializer {
             let cache = self.state_cache.read().unwrap();
             if let Some(data) = cache.get("last_save") {
@@ -288,7 +288,7 @@ pub struct FileWatcher {
     /// Watched paths
     paths: Vec<PathBuf>,
     /// Events
-    events: Vec<FileEvent>,
+    pub events: Vec<FileEvent>,
     /// File hashes
     hashes: HashMap<PathBuf, u64>,
 }

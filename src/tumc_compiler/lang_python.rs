@@ -95,7 +95,7 @@ pub struct PythonParser {
     /// Current position
     pos: usize,
     /// Indentation stack
-    indent_stack: Vec<usize>,
+    pub indent_stack: Vec<usize>,
     /// Source lines for error reporting
     source_lines: Vec<String>,
 }
@@ -1354,7 +1354,7 @@ pub struct PythonLexer {
     /// Source code
     source: String,
     /// Current position
-    pos: usize,
+    pub pos: usize,
     /// Line number
     line: usize,
     /// Column number
@@ -1893,7 +1893,7 @@ impl std::error::Error for LexerError {}
 /// Python transpiler to TUMC
 pub struct PythonTranspiler {
     /// Type hints for inference
-    type_hints: HashMap<String, Type>,
+    pub type_hints: HashMap<String, Type>,
 }
 
 impl PythonTranspiler {

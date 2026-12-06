@@ -601,7 +601,7 @@ pub struct TypeChecker {
     errors: Vec<TypeError>,
 
     /// Warnings collected during checking
-    warnings: Vec<String>,
+    pub warnings: Vec<String>,
 }
 
 impl TypeChecker {

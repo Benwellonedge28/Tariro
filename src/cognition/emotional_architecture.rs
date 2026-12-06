@@ -293,7 +293,7 @@ impl MoodTransition {
 
 /// Emotion detector - identifies emotions from various inputs
 pub struct EmotionDetector {
-    threshold: f32,
+    pub threshold: f32,
     confidence_weights: HashMap<String, f32>,
 }
 
@@ -545,7 +545,7 @@ impl EmotionDetector {
 
 /// Emotion regulator - manages emotional responses and regulation strategies
 pub struct EmotionRegulator {
-    strategies: HashMap<RegulationStrategy, f32>,
+    pub strategies: HashMap<RegulationStrategy, f32>,
     target_valence: f32,
     target_arousal: f32,
     regulation_strength: f32,
@@ -647,7 +647,7 @@ impl EmotionRegulator {
 
 /// Empathy engine - understanding and responding to others' emotions
 pub struct EmpathyEngine {
-    perspective_taking: bool,
+    pub perspective_taking: bool,
     emotional_contagion: f32,
     compassionate_threshold: f32,
 }

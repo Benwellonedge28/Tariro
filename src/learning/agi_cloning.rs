@@ -133,13 +133,16 @@ impl CloningService {
         // 4. Deployment to target
         // 5. Initial testing & validation
         tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
-        self.update_cloning_status(&request.request_id, CloningStatus::ResourceProvisioning)
+        let _ = self
+            .update_cloning_status(&request.request_id, CloningStatus::ResourceProvisioning)
             .await;
         tokio::time::sleep(tokio::time::Duration::from_secs(3)).await;
-        self.update_cloning_status(&request.request_id, CloningStatus::Deployment)
+        let _ = self
+            .update_cloning_status(&request.request_id, CloningStatus::Deployment)
             .await;
         tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
-        self.update_cloning_status(&request.request_id, CloningStatus::Live)
+        let _ = self
+            .update_cloning_status(&request.request_id, CloningStatus::Live)
             .await;
 
         // Simulate successful completion and creation of a new instance

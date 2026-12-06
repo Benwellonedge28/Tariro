@@ -128,7 +128,7 @@ pub struct AuthorshipEngine {
     critique: CritiqueEngine,
     multimodal: MultimodalEngine,
     attribution: AttributionManager,
-    collaboration: CollaborationEngine,
+    pub collaboration: CollaborationEngine,
     style: StyleEngine,
     ethics: AuthorshipEthics,
 }

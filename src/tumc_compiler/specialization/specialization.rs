@@ -31,7 +31,7 @@ impl Default for SupercompilerConfig {
 
 /// Supercompiler for aggressive specialization
 pub struct Supercompiler {
-    config: SupercompilerConfig,
+    pub config: SupercompilerConfig,
     history: Vec<Function>,
     residual_functions: Vec<Function>,
 }
@@ -244,7 +244,7 @@ pub struct DrivingResult {
 
 /// Polyvariant specialization
 pub struct PolyvariantSpecializer {
-    specialization_cache: HashMap<String, Vec<Function>>,
+    pub specialization_cache: HashMap<String, Vec<Function>>,
 }
 
 impl PolyvariantSpecializer {

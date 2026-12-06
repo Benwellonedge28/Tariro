@@ -627,7 +627,7 @@ pub struct VM {
     /// Heap for GC
     heap: Vec<Value>,
     /// GC threshold
-    gc_threshold: usize,
+    pub gc_threshold: usize,
     /// Instructions executed
     instructions_executed: u64,
     /// Error state
@@ -1123,7 +1123,7 @@ impl std::error::Error for VMError {}
 /// JIT compilation context
 pub struct JITContext {
     /// Compiled functions
-    compiled: HashMap<String, *const Function>,
+    pub compiled: HashMap<String, *const Function>,
     /// Code cache
     code_cache: Vec<Vec<u8>>,
 }
@@ -1167,7 +1167,7 @@ mod tests {
         let mut vm = VM::new();
 
         // Simple bytecode: 10 + 20 = 30
-        let mut code = vec![
+        let code = vec![
             Opcode::LdImm32 as u8,
             0, // dest = r0
             10,

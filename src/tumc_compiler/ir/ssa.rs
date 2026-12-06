@@ -94,7 +94,7 @@ impl Default for SsaBuilder {
 pub struct SsaConverter {
     dom_tree: DominatorTree,
     dom_frontier: HashMap<BasicBlockId, Vec<BasicBlockId>>,
-    phi_placeholders: HashMap<String, Vec<BasicBlockId>>,
+    pub phi_placeholders: HashMap<String, Vec<BasicBlockId>>,
 }
 
 impl SsaConverter {

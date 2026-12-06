@@ -17,7 +17,7 @@ pub struct JitCompiler {
     /// Compiled code cache
     code_cache: CodeCache,
     /// Compilation thresholds
-    thresholds: JitThresholds,
+    pub thresholds: JitThresholds,
 }
 
 #[derive(Debug, Clone)]

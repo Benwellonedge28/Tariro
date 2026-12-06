@@ -222,7 +222,7 @@ pub enum GoToken {
 /// Go lexer
 pub struct GoLexer {
     source: String,
-    pos: usize,
+    pub pos: usize,
     line: usize,
     column: usize,
 }
@@ -1954,7 +1954,7 @@ impl GoParser {
         std::mem::discriminant(self.current()) == std::mem::discriminant(token)
     }
 
-    fn check_ident(&self, name: &str) -> bool {
+    pub fn check_ident(&self, name: &str) -> bool {
         if let GoToken::Ident(n) = self.current() {
             n == name
         } else {

@@ -59,7 +59,7 @@ impl Default for SpecializationConfig {
 
 /// Main specialization engine
 pub struct SpecializationEngine {
-    config: SpecializationConfig,
+    pub config: SpecializationConfig,
     partial_evaluator: partial_eval::PartialEvaluator,
     differentiator: auto_diff::AutoDifferentiator,
 }

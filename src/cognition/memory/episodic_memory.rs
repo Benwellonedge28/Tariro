@@ -722,7 +722,7 @@ pub struct TemporalRange {
     pub end: DateTime<Utc>,
 }
 
-fn generate_id() -> String {
+pub fn generate_id() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)

@@ -145,7 +145,7 @@ impl AcreEngine {
             .best_coding_practices_rag_db
             .get("Clean_Code_Guidelines")
         {
-            format!(
+            let _ = format!(
                 "BCP RAG insight for refactoring: {}. Suggestion: '{}'",
                 bcp_info, suggestion.description
             );
@@ -213,7 +213,7 @@ impl AcreEngine {
             .quantum_safe_coding_guidelines_rag_db
             .get("Side_Channel_Resistant_Code")
         {
-            format!(
+            let _ = format!(
                 "QSCG RAG insight for verification: {}. Report: '{}'",
                 qscg_info, applied_report
             );
@@ -253,7 +253,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Code Refactoring Engine (ACRE) Demonstration ---");
 
     let acre_engine = AcreEngine::new();

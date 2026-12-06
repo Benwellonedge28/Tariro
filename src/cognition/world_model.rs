@@ -230,6 +230,16 @@ impl CausalGraph {
             .push(cause_id);
     }
 
+    /// How many entities the graph holds
+    pub fn node_count(&self) -> usize {
+        self.nodes.len()
+    }
+
+    /// How many causal links the graph holds
+    pub fn edge_count(&self) -> usize {
+        self.edges.len()
+    }
+
     pub fn get_causes(&self, entity: &EntityId) -> Vec<&WorldEntity> {
         self.reverse_adjacency
             .get(entity)
@@ -573,6 +583,11 @@ impl TheoryOfMind {
         TheoryOfMind { agent_models: HashMap::new() }
     }
 
+    /// How many agents the theory of mind models
+    pub fn agent_count(&self) -> usize {
+        self.agent_models.len()
+    }
+
     /// Create a model of an agent
     pub fn create_agent_model(&mut self, agent: WorldEntity) {
         let model = AgentModel {
@@ -828,7 +843,7 @@ mod tests {
         let mut tom = TheoryOfMind::new();
 
         let agent = WorldEntity::new("Alice", WorldEntityType::Agent);
-        tom.create_agent_model(agent);
+        tom.create_agent_model(agent.clone());
 
         let prediction = tom.predict_action(&agent.id);
         assert!(prediction.is_some());

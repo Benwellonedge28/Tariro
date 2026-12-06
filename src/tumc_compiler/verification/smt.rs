@@ -101,7 +101,7 @@ pub enum SmtResult {
 
 /// SMT solver wrapper
 pub struct SmtSolverWrapper {
-    solver_type: SmtSolver,
+    pub solver_type: SmtSolver,
     declarations: Vec<(String, SmtSort)>,
     assertions: Vec<SmtAssertion>,
     logic: Option<String>,

@@ -216,7 +216,7 @@ impl ModelChecker {
     }
 
     /// DFS search with depth limit
-    fn dfs_search(
+    pub fn dfs_search(
         &self,
         system: &TransitionSystem,
         state_idx: usize,

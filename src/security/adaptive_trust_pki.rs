@@ -268,7 +268,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Adaptive Trust Anchoring & Decentralized PKI Demonstration ---");
 
     let mut pki_manager = PKIManager::new();

@@ -956,7 +956,7 @@ mod global_workspace_tests {
             ContentData::Text("Attend test".to_string()),
         );
 
-        let id = workspace.add_content(content);
+        let _id = workspace.add_content(content);
         workspace.attend(None);
 
         // Winner should be focused

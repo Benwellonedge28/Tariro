@@ -1002,7 +1002,7 @@ fn rand_simple() -> f64 {
     nanos as f64 / u32::MAX as f64
 }
 
-trait ChooseRandom {
+pub trait ChooseRandom {
     type Item;
     fn choose<R: Rng>(&self, rng: &mut R) -> Option<&Self::Item>;
 }

@@ -127,7 +127,7 @@ pub trait ProjectManagerServiceTrait: Send + Sync {
 
 /// The `ProjectManagerService` is responsible for managing Tariro's projects and tasks.
 pub struct ProjectManagerService {
-    config: AGIConfig,
+    pub config: AGIConfig,
     telemetry_logger: TelemetryLogger,
     projects: HashMap<String, Project>,
     tasks: HashMap<String, ProjectTask>,
@@ -415,10 +415,10 @@ impl ProjectManagerServiceTrait for ProjectManagerService {
 mod tests {
     use super::*;
     use crate::config::AGIConfig;
-    use crate::telemetry::TelemetryEvent;
+    use crate::telemetry::{TelemetryEvent, TelemetryLogEntry};
     use tokio::sync::mpsc;
 
-    fn setup_services() -> (ProjectManagerService, mpsc::Receiver<TelemetryEvent>) {
+    fn setup_services() -> (ProjectManagerService, mpsc::Receiver<TelemetryLogEntry>) {
         let config = AGIConfig::default();
         let (tx, rx) = mpsc::channel(10);
         let telemetry_logger = TelemetryLogger::with_sender(tx);
@@ -446,7 +446,7 @@ mod tests {
         assert!(service.get_project(&project_id).await.is_some());
 
         let event = rx.recv().await.unwrap();
-        match event {
+        match event.event {
             TelemetryEvent::ProjectCreated { project_id: event_proj_id, project_name } => {
                 assert_eq!(event_proj_id, project_id);
                 assert_eq!(project_name, "Test Project");
@@ -486,7 +486,7 @@ mod tests {
 
         let _ = rx.recv().await.unwrap(); // Consume ProjectCreated event
         let event = rx.recv().await.unwrap();
-        match event {
+        match event.event {
             TelemetryEvent::ProjectUpdated {
                 project_id: event_proj_id,
                 project_name,
@@ -540,7 +540,7 @@ mod tests {
 
         let _ = rx.recv().await.unwrap(); // Consume ProjectCreated event
         let event = rx.recv().await.unwrap();
-        match event {
+        match event.event {
             TelemetryEvent::TaskCreated {
                 task_id: event_task_id,
                 task_title,

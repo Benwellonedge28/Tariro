@@ -166,7 +166,7 @@ pub struct CognitionEngine {
     motivation: MotivationSystem,
 
     /// Configuration
-    config: CognitionConfig,
+    pub config: CognitionConfig,
 
     /// Current cognitive state
     state: CognitiveState,

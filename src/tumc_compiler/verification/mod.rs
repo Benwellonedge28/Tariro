@@ -144,7 +144,7 @@ impl Default for VerifierConfig {
 pub struct Verifier {
     config: VerifierConfig,
     abstract_domains: HashMap<String, abstract_interp::AbstractDomain>,
-    error_paths: Vec<Vec<Instruction>>,
+    pub error_paths: Vec<Vec<Instruction>>,
 }
 
 impl Verifier {

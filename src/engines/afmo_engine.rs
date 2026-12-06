@@ -136,7 +136,7 @@ impl AFMOEngine {
             .financial_modeling_rag_db
             .get("monte_carlo_simulation_for_financial_forecasting")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for financial modeling: '{}'",
                 fm.chars().take(100).collect::<String>()
             );
@@ -145,7 +145,7 @@ impl AFMOEngine {
             .accounting_standards_rag_db
             .get("ifrs_accounting_principles")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for accounting standards: '{}'",
                 acs.chars().take(100).collect::<String>()
             );
@@ -289,13 +289,13 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Financial Management & Optimization (RAG-Driven) Demonstration ---");
 
     let afmo_engine = AFMOEngine::new();
     let _now = Utc::now();
 
-    let mut Tariro_project_budget = ProjectBudget {
+    let mut tariro_project_budget = ProjectBudget {
         budget_id: "tariro_infra_pb_001".to_string(),
         project_id: "Tariro_Core_Infrastructure".to_string(),
         total_budget: 100000.0,
@@ -309,13 +309,13 @@ fn main() {
         status: "On_Track".to_string(),
         last_updated: Utc::now() - chrono::Duration::days(7),
     };
-    Tariro_project_budget
+    tariro_project_budget
         .actual_expenditure
         .insert("Cloud_Compute".to_string(), 10000.0);
-    Tariro_project_budget
+    tariro_project_budget
         .actual_expenditure
         .insert("Software_Licenses".to_string(), 5000.0);
-    Tariro_project_budget.remaining_budget = 85000.0;
+    tariro_project_budget.remaining_budget = 85000.0;
 
     // Scenario 1: New batch of expenses and some income transactions
     println!("--- Scenario 1: Processing New Transactions ---");
@@ -356,7 +356,7 @@ fn main() {
     ];
 
     let (updated_budget_1, _report_1) =
-        afmo_engine.manage_financials_rag(Tariro_project_budget.clone(), new_tx_batch);
+        afmo_engine.manage_financials_rag(tariro_project_budget.clone(), new_tx_batch);
     println!(
         "  Financials Updated. Project: '{}'. New Status: '{}'. Remaining Budget: {:.2}.\n",
         updated_budget_1.project_id, updated_budget_1.status, updated_budget_1.remaining_budget

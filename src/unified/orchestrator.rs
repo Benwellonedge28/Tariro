@@ -19,7 +19,7 @@ use std::time::Instant;
 
 /// Main orchestrator for TUMC-AGI unified system
 pub struct TariroUnifiedOrchestrator {
-    config: UnifiedConfig,
+    pub config: UnifiedConfig,
 
     /// Cognitive processing core
     cognitive_core: Option<CognitiveCore>,

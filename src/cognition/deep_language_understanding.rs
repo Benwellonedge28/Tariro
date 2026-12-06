@@ -395,7 +395,7 @@ pub struct DependencyNode {
 
 /// Syntactic parser
 pub struct SyntacticParser {
-    phrase_rules: HashMap<NodeType, Vec<Vec<NodeType>>>,
+    pub phrase_rules: HashMap<NodeType, Vec<Vec<NodeType>>>,
 }
 
 impl SyntacticParser {
@@ -673,7 +673,7 @@ pub struct ConceptRelation {
 
 /// Semantic parser
 pub struct SemanticParser {
-    ontologies: HashMap<String, OntologyConcept>,
+    pub ontologies: HashMap<String, OntologyConcept>,
     frame_templates: HashMap<String, FrameTemplate>,
 }
 
@@ -874,7 +874,7 @@ pub enum ImplicatureType {
 
 /// Pragmatic analyzer
 pub struct PragmaticAnalyzer {
-    context_window: Duration,
+    pub context_window: Duration,
     shared_knowledge: HashMap<String, String>,
 }
 
@@ -1429,7 +1429,7 @@ impl TextGenerator {
 pub struct DeepLanguageUnderstanding {
     // Components
     tokenizer: Tokenizer,
-    morphological_analyzer: MorphologicalAnalyzer,
+    pub morphological_analyzer: MorphologicalAnalyzer,
     syntactic_parser: SyntacticParser,
     semantic_parser: SemanticParser,
     pragmatic_analyzer: PragmaticAnalyzer,

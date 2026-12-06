@@ -157,7 +157,7 @@ impl AcpEngine {
             .control_theory_cybernetics_rag_db
             .get("Feedback_Control_Loops_for_System_Stability")
         {
-            format!(
+            let _ = format!(
                 "CTC RAG insight for policy evaluation: {}. States: {:?}",
                 ctc_info,
                 states.len()
@@ -167,7 +167,7 @@ impl AcpEngine {
             .self_management_dynamic_systems_modeling_rag_db
             .get("Model_Predictive_Control_MPC_for_Proactive_Management")
         {
-            format!(
+            let _ = format!(
                 "SMDSM RAG insight for policy evaluation: {}. States: {:?}",
                 smdsm_info,
                 states.len()
@@ -242,7 +242,7 @@ impl AcpEngine {
             .autonomous_systems_rag_db
             .get("Adaptive_Control_Systems_for_Uncertain_Environments")
         {
-            format!(
+            let _ = format!(
                 "AS RAG insight for adaptation: {}. Feedback: {:?}",
                 as_info,
                 system_feedback.len()
@@ -252,7 +252,7 @@ impl AcpEngine {
             .formal_verification_rag_db
             .get("Temporal_Logic_for_Verifying_System_Properties")
         {
-            format!(
+            let _ = format!(
                 "FV RAG insight for adaptation: {}. Feedback: {:?}",
                 fv_info,
                 system_feedback.len()
@@ -308,7 +308,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Control Plane (ACP) Demonstration ---");
 
     let acp_engine = AcpEngine::new();

@@ -69,7 +69,7 @@ pub enum LogLevel {
 
 /// The `ReplicationService` orchestrates the self-replication and deployment process.
 pub struct ReplicationService {
-    config: AGIConfig,
+    pub config: AGIConfig,
     telemetry_logger: TelemetryLogger,
     qsm: Arc<Mutex<QuantumSecurityManager>>,
     event_bus: Arc<EventBus>,

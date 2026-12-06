@@ -107,7 +107,7 @@ pub trait AutonomyPolicyEngineTrait: Send + Sync {
 }
 
 pub struct AutonomyPolicyEngine {
-    config: AGIConfig,
+    pub config: AGIConfig,
     telemetry_logger: TelemetryLogger,
     db_service: Arc<DatabaseService>,
     policies: StdMutex<HashMap<String, AutonomyPolicy>>,
@@ -406,7 +406,7 @@ mod tests {
 
     fn setup_services() -> (
         AutonomyPolicyEngine,
-        mpsc::Receiver<TelemetryEvent>,
+        mpsc::Receiver<TelemetryLogEntry>,
         Arc<DatabaseService>,
     ) {
         let config = AGIConfig::default();
@@ -453,7 +453,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_evaluate_action() {
-        let (mut service, _rx, db_service_arc) = setup_services();
+        let (mut service, _rx, _db_service_arc) = setup_services();
         let mut policy = AutonomyPolicy {
             id: Some("eval_policy_id".to_string()),
             label: "Eval Policy".to_string(),
@@ -522,7 +522,7 @@ mod tests {
 
         let _ = rx.recv().await.unwrap(); // consume AGIAction event
         let event = rx.recv().await.unwrap(); // consume AutonomyLevelChanged event
-        match event {
+        match event.event {
             TelemetryEvent::AutonomyLevelChanged {
                 affected_domain,
                 old_autonomy_level,
@@ -550,7 +550,7 @@ mod tests {
 
         let _ = rx.recv().await.unwrap(); // consume AGIAction event
         let event = rx.recv().await.unwrap(); // consume AutonomyLevelChanged event
-        match event {
+        match event.event {
             TelemetryEvent::AutonomyLevelChanged {
                 affected_domain,
                 old_autonomy_level,

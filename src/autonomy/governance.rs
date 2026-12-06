@@ -72,7 +72,7 @@ pub struct AutonomyChangeEvent {
 
 /// The `GovernanceService` enforces and manages autonomy policies, and logs all governance actions.
 pub struct GovernanceService {
-    config: AGIConfig,
+    pub config: AGIConfig,
     telemetry_logger: TelemetryLogger,
     policy_engine: AutonomyPolicyEngine,
     active_actions: HashMap<String, GovernanceAction>,
@@ -160,7 +160,7 @@ impl GovernanceService {
                 })
                 .await;
 
-            match self.execute_action(&action).await {
+            let _ = match self.execute_action(&action).await {
                 Ok(_) => {
                     action.status = GovernanceActionStatus::Executed;
                     println!(
@@ -280,7 +280,7 @@ mod tests {
     /// Builds a governance service backed by the real policy engine and an
     /// in-memory database, plus the telemetry receiver so the emitted events
     /// can be inspected.
-    async fn setup_services() -> (GovernanceService, mpsc::Receiver<TelemetryEvent>) {
+    async fn setup_services() -> (GovernanceService, mpsc::Receiver<TelemetryLogEntry>) {
         let config = AGIConfig::default();
         let (tx, rx) = mpsc::channel(10);
         let telemetry_logger = TelemetryLogger::with_sender(tx);

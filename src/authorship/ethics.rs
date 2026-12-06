@@ -75,7 +75,7 @@ pub trait EthicsFilter: Send + Sync {
 /// Default ethics filter implementation
 #[derive(Debug, Clone)]
 pub struct DefaultEthicsFilter {
-    config: EthicsConfig,
+    pub config: EthicsConfig,
 }
 
 impl DefaultEthicsFilter {

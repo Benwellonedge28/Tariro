@@ -176,7 +176,7 @@ impl Default for RuntimeMemory {
 /// Thread scheduler
 #[derive(Debug, Clone, Default)]
 pub struct ThreadScheduler {
-    num_threads: usize,
+    pub num_threads: usize,
     work_stealing: bool,
 }
 

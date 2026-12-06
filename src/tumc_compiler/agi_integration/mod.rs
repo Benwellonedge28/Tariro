@@ -175,7 +175,7 @@ pub struct AgiCompilerBridge {
     reasoning_engine: Option<reasoning_engine::CognitiveReasoningEngine>,
 
     /// Compilation history for learning
-    compilation_history: Vec<CompilationRecord>,
+    pub compilation_history: Vec<CompilationRecord>,
 
     /// AGI insights cache
     insights_cache: HashMap<String, Vec<AgiInsight>>,

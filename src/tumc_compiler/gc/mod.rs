@@ -199,7 +199,7 @@ impl RootSet {
 
 /// Weak reference
 pub struct WeakReference<T> {
-    ptr: *mut u8,
+    pub ptr: *mut u8,
     _phantom: std::marker::PhantomData<T>,
 }
 

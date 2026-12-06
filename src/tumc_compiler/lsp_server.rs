@@ -1163,7 +1163,7 @@ impl std::error::Error for LspError {}
 
 struct LspLogger {
     requests: usize,
-    errors: usize,
+    pub errors: usize,
 }
 
 impl LspLogger {
@@ -1176,7 +1176,7 @@ impl LspLogger {
         println!("LSP: Request #{} - {}", self.requests, method);
     }
 
-    fn log_error(&mut self, error: &str) {
+    pub fn log_error(&mut self, error: &str) {
         self.errors += 1;
         eprintln!("LSP Error: {}", error);
     }
@@ -1195,7 +1195,7 @@ mod tests {
 
     #[test]
     fn test_completion_items() {
-        let mut server = LspServer::new();
+        let server = LspServer::new();
         let completions =
             server.get_completions(&Program::default(), Position { line: 0, character: 0 });
 

@@ -263,7 +263,7 @@ pub enum TsToken {
 /// TypeScript lexer
 pub struct TypeScriptLexer {
     source: String,
-    pos: usize,
+    pub pos: usize,
     line: usize,
     column: usize,
 }
@@ -3061,7 +3061,7 @@ impl std::error::Error for TsLexerError {}
 /// TypeScript transpiler
 pub struct TypeScriptTranspiler {
     /// Type environment
-    type_env: HashMap<String, Type>,
+    pub type_env: HashMap<String, Type>,
 }
 
 impl TypeScriptTranspiler {

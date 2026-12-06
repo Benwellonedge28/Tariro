@@ -706,7 +706,7 @@ pub enum VoiceType {
 /// Main perceptual processing orchestrator
 pub struct PerceptualProcessing {
     // Processors for each modality
-    visual_processor: VisualProcessor,
+    pub visual_processor: VisualProcessor,
     auditory_processor: AuditoryProcessor,
     textual_processor: TextualProcessor,
 
@@ -730,7 +730,7 @@ pub struct VisualProcessor {
     low_level: LowLevelExtractor,
     mid_level: MidLevelExtractor,
     high_level: HighLevelExtractor,
-    object_tracker: ObjectTracker,
+    pub object_tracker: ObjectTracker,
     scene_classifier: SceneClassifier,
 }
 
@@ -738,7 +738,7 @@ pub struct VisualProcessor {
 pub struct AuditoryProcessor {
     spectral_analyzer: SpectralAnalyzer,
     speech_recognizer: SpeechRecognizer,
-    speaker_analyzer: SpeakerAnalyzer,
+    pub speaker_analyzer: SpeakerAnalyzer,
     sound_classifier: SoundClassifier,
 }
 
@@ -752,14 +752,14 @@ pub struct TextualProcessor {
 
 /// Cross-modal integration system
 pub struct CrossModalIntegrator {
-    temporal_aligner: TemporalAligner,
+    pub temporal_aligner: TemporalAligner,
     semantic_binding: SemanticBinder,
     complementary_fusion: ComplementaryFusion,
 }
 
 /// Attention controller for perceptual focus
 pub struct AttentionController {
-    bottom_up_weights: Vec<f32>,
+    pub bottom_up_weights: Vec<f32>,
     top_down_weights: Vec<f32>,
     current_focus: Option<AttentionFocus>,
     attention_history: VecDeque<AttentionSnapshot>,
@@ -767,7 +767,7 @@ pub struct AttentionController {
 
 /// Saliency detection system
 pub struct SaliencyDetector {
-    itti_model: IttiSaliency,
+    pub itti_model: IttiSaliency,
     spectral_saliency: SpectralSaliency,
     motion_saliency: MotionSaliency,
 }
@@ -825,7 +825,7 @@ impl Default for PerceptualConfig {
 
 /// Low-level visual feature extraction
 pub struct LowLevelExtractor {
-    edge_threshold: f32,
+    pub edge_threshold: f32,
     corner_threshold: f32,
     histogram_bins: usize,
 }
@@ -916,7 +916,7 @@ impl LowLevelExtractor {
 
 /// Mid-level visual feature extraction
 pub struct MidLevelExtractor {
-    region_threshold: f32,
+    pub region_threshold: f32,
     surface_estimation_enabled: bool,
 }
 
@@ -986,7 +986,7 @@ impl MidLevelExtractor {
 
 /// High-level visual feature extraction
 pub struct HighLevelExtractor {
-    object_detection_enabled: bool,
+    pub object_detection_enabled: bool,
     scene_classification_enabled: bool,
     action_recognition_enabled: bool,
 }
@@ -1072,7 +1072,7 @@ impl HighLevelExtractor {
 /// Object tracking across frames
 pub struct ObjectTracker {
     tracks: HashMap<u64, ObjectTrack>,
-    next_id: u64,
+    pub next_id: u64,
     max_age: Duration,
 }
 
@@ -1300,19 +1300,19 @@ impl SpectralAnalyzer {
 
 /// Speech recognition system
 pub struct SpeechRecognizer {
-    language_model: Option<LanguageModel>,
+    pub language_model: Option<LanguageModel>,
     acoustic_model: Option<AcousticModel>,
 }
 
 #[derive(Debug, Clone)]
 pub struct LanguageModel {
-    vocab_size: usize,
+    pub vocab_size: usize,
     ngram_order: usize,
 }
 
 #[derive(Debug, Clone)]
 pub struct AcousticModel {
-    hidden_units: usize,
+    pub hidden_units: usize,
     input_dim: usize,
 }
 
@@ -1379,7 +1379,7 @@ pub struct SpeakerInfo {
 
 /// Environmental sound classification
 pub struct SoundClassifier {
-    sound_categories: Vec<String>,
+    pub sound_categories: Vec<String>,
 }
 
 impl SoundClassifier {
@@ -1497,7 +1497,7 @@ impl Tokenizer {
 
 /// Syntactic parsing system
 pub struct SyntacticParser {
-    parser_type: String,
+    pub parser_type: String,
 }
 
 impl SyntacticParser {
@@ -1553,7 +1553,7 @@ impl SyntacticParser {
 
 /// Semantic parsing system
 pub struct SemanticParser {
-    ontology: HashMap<String, Vec<String>>,
+    pub ontology: HashMap<String, Vec<String>>,
 }
 
 impl SemanticParser {
@@ -1688,7 +1688,7 @@ impl EntityExtractor {
 
 /// Temporal alignment between modalities
 pub struct TemporalAligner {
-    alignment_window: TimeDelta,
+    pub alignment_window: TimeDelta,
     max_time_diff: TimeDelta,
 }
 
@@ -1775,7 +1775,7 @@ pub enum AlignmentType {
 
 /// Semantic binding across modalities
 pub struct SemanticBinder {
-    semantic_similarity_threshold: f32,
+    pub semantic_similarity_threshold: f32,
 }
 
 impl SemanticBinder {
@@ -1921,7 +1921,7 @@ impl AttentionController {
 
 /// Itti-style saliency model
 pub struct IttiSaliency {
-    scales: Vec<usize>,
+    pub scales: Vec<usize>,
     center_surround_levels: usize,
 }
 

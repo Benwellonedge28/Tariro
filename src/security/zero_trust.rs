@@ -376,7 +376,7 @@ pub struct NetworkSecurity {
     pub firewalls: Vec<FirewallRule>,
     pub intrusion_detection: IntrusionDetection,
     pub tls_config: TLSConfig,
-    pub mTLS_enabled: bool,
+    pub mtls_enabled: bool,
     pub allowed_ports: Vec<u16>,
 }
 
@@ -889,7 +889,7 @@ pub struct ThreatDetection {
     pub enabled: bool,
     pub detection_rules: Vec<ThreatRule>,
     pub anomalies: Vec<Anomaly>,
-    pub ioCs: Vec<IOC>,
+    pub iocs: Vec<IOC>,
     pub threat_intel: ThreatIntelligence,
 }
 
@@ -1087,7 +1087,7 @@ impl ZeroTrustEngine {
                     ca_bundle_path: String::new(),
                     require_client_cert: true,
                 },
-                mTLS_enabled: true,
+                mtls_enabled: true,
                 allowed_ports: vec![443, 80, 22],
             },
             device_security: DeviceSecurity {
@@ -1153,7 +1153,7 @@ impl ZeroTrustEngine {
                 enabled: true,
                 detection_rules: vec![],
                 anomalies: vec![],
-                ioCs: vec![],
+                iocs: vec![],
                 threat_intel: ThreatIntelligence {
                     feeds: vec![],
                     last_updated: Utc::now(),

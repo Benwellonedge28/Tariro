@@ -140,7 +140,7 @@ impl ACSAEngine {
             .auditing_standards_rag_db
             .get("iso_19011_auditing_guidelines")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for auditing standards: '{}'",
                 as_db.chars().take(100).collect::<String>()
             );
@@ -149,7 +149,7 @@ impl ACSAEngine {
             .compliance_frameworks_rag_db
             .get("ai_ethics_frameworks_comparison")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for compliance frameworks: '{}'",
                 cf_db.chars().take(100).collect::<String>()
             );
@@ -259,7 +259,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Compliance & Self-Auditing (RAG-Driven) Demonstration ---");
 
     let acsa_engine = ACSAEngine::new();

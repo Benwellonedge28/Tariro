@@ -168,6 +168,11 @@ impl Goal {
         }
     }
 
+    /// Abandon the goal: it will no longer be worked on.
+    pub fn abandon(&mut self) {
+        self.state = GoalState::Abandoned;
+    }
+
     pub fn with_priority(mut self, priority: f64) -> Self {
         self.priority = priority;
         self
@@ -516,10 +521,15 @@ impl Emotion {
             timestamp: Utc::now(),
         }
     }
+
+    /// Let the emotion fade by the given amount.
+    pub fn decay(&mut self, rate: f64) {
+        self.intensity = (self.intensity - rate).max(0.0);
+    }
 }
 
 /// Type of emotion
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EmotionType {
     Joy,
     Sadness,
@@ -665,6 +675,11 @@ impl MotivationSystem {
         }
     }
 
+    /// Register a drive with the system.
+    pub fn add_drive(&mut self, drive: Drive) {
+        self.drives.insert(drive.id.clone(), drive);
+    }
+
     /// Get all active drives
     pub fn get_active_drives(&self) -> Vec<&Drive> {
         let mut active: Vec<_> = self
@@ -686,6 +701,16 @@ impl MotivationSystem {
     /// Add a new goal
     pub fn add_goal(&mut self, goal: Goal) -> GoalId {
         self.goals.add_goal(goal)
+    }
+
+    /// The goals that are still being worked on
+    pub fn get_active_goals(&self) -> Vec<&Goal> {
+        self.goals.get_active_goals()
+    }
+
+    /// The values the system holds, strongest first
+    pub fn get_values(&self) -> Vec<&Value> {
+        self.values.get_values_by_strength()
     }
 
     /// Get current goal

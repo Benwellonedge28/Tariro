@@ -215,14 +215,14 @@ mod tests {
 
         // Check telemetry logs
         let event1 = rx.recv().await.unwrap();
-        match event1 {
+        match event1.event {
             TelemetryEvent::AdminCommandIssued { command_id, .. } => {
                 assert_eq!(command_id, "test_cmd_1")
             }
             _ => panic!("Unexpected event type"),
         }
         let event2 = rx.recv().await.unwrap();
-        match event2 {
+        match event2.event {
             TelemetryEvent::AdminCommandCompleted { command_id, status, .. } => {
                 assert_eq!(command_id, "test_cmd_1");
                 assert_eq!(status, "success");
@@ -235,7 +235,7 @@ mod tests {
     async fn test_apply_agi_controls() {
         let (tx, mut rx) = mpsc::channel(10);
         let telemetry_logger = TelemetryLogger::with_sender(tx);
-        let mut config = AGIConfig::default();
+        let config = AGIConfig::default();
         let mut admin_service = AdminService::new(config.clone(), telemetry_logger);
 
         let controls = vec![

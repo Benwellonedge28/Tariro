@@ -151,7 +151,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     let initial_settings = AdaptiveSettings::default();
     let engine = OptimizationEngine::new(initial_settings.clone());
     println!(

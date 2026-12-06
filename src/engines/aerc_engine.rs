@@ -142,7 +142,7 @@ impl AERCEngine {
             .legal_frameworks_rag_db
             .get("gdpr_compliance_checklists")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for legal frameworks: '{}'",
                 lf.chars().take(100).collect::<String>()
             );
@@ -151,7 +151,7 @@ impl AERCEngine {
             .ethical_guidelines_rag_db
             .get("asimovs_laws_of_robotics_extended")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for ethical guidelines: '{}'",
                 eg.chars().take(100).collect::<String>()
             );
@@ -248,7 +248,7 @@ mod tests {
             },
         ];
 
-        let (violations, evaluations) =
+        let (_violations, evaluations) =
             engine.conduct_compliance_audit_rag(systems_to_audit, active_rules);
         // Depending on RNG, violations might be empty, but evaluations should not.
         assert!(!evaluations.is_empty());
@@ -258,7 +258,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Ethical & Regulatory Compliance (RAG-Driven) Demonstration ---");
 
     let aerc_engine = AERCEngine::new();

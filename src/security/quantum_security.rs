@@ -89,7 +89,7 @@ impl QuantumSecurityManager {
 /// Quantum-safe communication channel
 #[derive(Debug, Clone)]
 pub struct QuantumSafeChannel {
-    peer: String,
+    pub peer: String,
     established: DateTime<Utc>,
 }
 
@@ -136,7 +136,7 @@ pub enum KeyType {
 /// Quantum Key Manager for secure key lifecycle management
 pub struct QuantumKeyManager {
     keys: HashMap<String, Vec<u8>>,
-    rotation_policy: u64,
+    pub rotation_policy: u64,
 }
 
 impl QuantumKeyManager {
@@ -372,7 +372,7 @@ mod tests {
 
     #[test]
     fn test_quantum_security_manager() {
-        let mut manager = QuantumSecurityManager::new();
+        let manager = QuantumSecurityManager::new();
         assert!(manager.check_compliance("normal_operation"));
     }
 

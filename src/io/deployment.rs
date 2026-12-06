@@ -206,7 +206,6 @@ mod tests {
         let manager = DeploymentManager::new();
         let project_id = Uuid::new_v4().to_string();
         // There's a 10% chance of failure, so we'll try a few times.
-        let mut failed = false;
         for _ in 0..10 {
             let record = manager
                 .deploy_project(
@@ -219,11 +218,10 @@ mod tests {
                 )
                 .await;
             if record.is_err() {
-                failed = true;
                 break;
             }
         }
-        // We can't assert 'failed' true, as it's probabilistic, but we can assert the type.
+        // The outcome is probabilistic, so the assertion is on the type, not the value.
         // If it returns Ok, the status is Live. If Err, it's Failed.
         // A better test would use a mocked random number generator.
     }

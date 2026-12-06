@@ -50,7 +50,7 @@ pub struct TapeEntry {
 
 /// Auto-differentiator
 pub struct AutoDifferentiator {
-    mode: DiffMode,
+    pub mode: DiffMode,
     tape: Vec<TapeEntry>,
     gradient_variables: HashMap<String, String>,
 }

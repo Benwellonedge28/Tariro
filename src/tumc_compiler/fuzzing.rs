@@ -71,7 +71,7 @@ impl LexerPropertyTest {
 /// Property test for parser
 pub struct ParserPropertyTest {
     /// Valid token generators
-    token_generators: Vec<Box<dyn Fn(&mut ThreadRng) -> lexer::Token>>,
+    pub token_generators: Vec<Box<dyn Fn(&mut ThreadRng) -> lexer::Token>>,
 }
 
 impl ParserPropertyTest {
@@ -358,7 +358,7 @@ pub struct PropertyFailure {
 /// Mutation testing infrastructure
 pub struct MutationTester {
     /// Number of mutations per source
-    mutations_per_source: usize,
+    pub mutations_per_source: usize,
     /// Mutation operators
     operators: Vec<MutationOperator>,
 }
@@ -716,7 +716,7 @@ mod tests {
 
     #[test]
     fn test_coverage_fuzzer() {
-        let mut fuzzer = CoverageGuidedFuzzer::new(vec!["fn test() {}".to_string()]);
+        let fuzzer = CoverageGuidedFuzzer::new(vec!["fn test() {}".to_string()]);
         let entry = fuzzer.get_corpus_entry();
         assert!(entry.is_some());
     }

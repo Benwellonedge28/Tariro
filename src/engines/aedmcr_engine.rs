@@ -146,7 +146,7 @@ impl AEDMCRAEngine {
             .ethical_frameworks_rag_db
             .get("deontology_and_consequentialism_frameworks")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for ethical frameworks: '{}'",
                 ef.chars().take(100).collect::<String>()
             );
@@ -155,7 +155,7 @@ impl AEDMCRAEngine {
             .moral_philosophy_rag_db
             .get("trolley_problem_variants_and_solutions")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for moral philosophy: '{}'",
                 mp.chars().take(100).collect::<String>()
             );
@@ -282,7 +282,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Ethical Decision-Making & Conflict Resolution (RAG-Driven) Demonstration ---");
 
     let aedmcr_engine = AEDMCRAEngine::new();

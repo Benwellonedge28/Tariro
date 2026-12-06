@@ -9,7 +9,7 @@ pub struct Interpreter {
     /// Frames for function calls
     frames: Vec<CallFrame>,
     /// Global variables
-    globals: HashMap<String, Value>,
+    pub globals: HashMap<String, Value>,
     /// Built-in functions
     builtins: HashMap<String, BuiltinFunc>,
 }

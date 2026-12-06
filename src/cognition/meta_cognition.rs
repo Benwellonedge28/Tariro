@@ -293,7 +293,7 @@ pub enum ConditionType {
 
 /// Hierarchical task network planner
 pub struct HTNPlanner {
-    domain_library: HashMap<String, TaskMethod>,
+    pub domain_library: HashMap<String, TaskMethod>,
     max_depth: usize,
 }
 
@@ -861,7 +861,7 @@ pub struct MetaCognition {
     reflector: SelfReflector,
 
     // Configuration
-    config: MetaCognitionConfig,
+    pub config: MetaCognitionConfig,
 }
 
 #[derive(Debug, Clone)]

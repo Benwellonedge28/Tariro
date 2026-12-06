@@ -106,7 +106,7 @@ pub trait Deserializer: Sized {
 
 /// Sequence deserializer
 pub struct SeqDeserializer<D: Deserializer> {
-    data: D,
+    pub data: D,
 }
 
 impl<D: Deserializer> SeqDeserializer<D> {
@@ -118,7 +118,7 @@ impl<D: Deserializer> SeqDeserializer<D> {
 
 /// Map deserializer
 pub struct MapDeserializer<D: Deserializer> {
-    data: D,
+    pub data: D,
 }
 
 impl<D: Deserializer> MapDeserializer<D> {
@@ -264,7 +264,7 @@ impl BinaryDeserializer {
     }
 
     /// Get remaining bytes
-    fn remaining(&self) -> &[u8] {
+    pub fn remaining(&self) -> &[u8] {
         &self.buffer[self.position..]
     }
 
@@ -363,7 +363,7 @@ impl JsonSerializer {
         self.buffer
     }
 
-    fn indent(&mut self) {
+    pub fn indent(&mut self) {
         if self.pretty {
             self.buffer.push_str(&"  ".repeat(self.indent));
         }

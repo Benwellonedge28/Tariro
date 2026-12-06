@@ -52,7 +52,7 @@ pub struct MetricsRegistry {
     /// Metrics
     metrics: RwLock<HashMap<String, Metric>>,
     /// Labels
-    label_sets: RwLock<Vec<LabelSet>>,
+    pub label_sets: RwLock<Vec<LabelSet>>,
 }
 
 impl Default for MetricsRegistry {
@@ -295,7 +295,7 @@ pub struct SpanLog {
 /// Tracer
 pub struct Tracer {
     /// Service name
-    service_name: String,
+    pub service_name: String,
     /// Spans
     spans: RwLock<Vec<Span>>,
     /// Current span
@@ -474,7 +474,7 @@ pub struct ExportError {
 
 /// Prometheus exporter
 pub struct PrometheusExporter {
-    endpoint: String,
+    pub endpoint: String,
 }
 
 impl PrometheusExporter {

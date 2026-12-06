@@ -251,6 +251,14 @@ impl Metacognition {
         }
     }
 
+    /// Set the confidence in the current reasoning.
+    ///
+    /// Without this the low-confidence branch of needs_regulation could never
+    /// be reached.
+    pub fn set_reasoning_confidence(&mut self, confidence: f64) {
+        self.reasoning_confidence = confidence.clamp(0.0, 1.0);
+    }
+
     /// Check if regulation is needed
     pub fn needs_regulation(&self) -> bool {
         self.cognitive_load > 0.8 || self.reasoning_confidence < 0.3
@@ -356,7 +364,7 @@ pub enum ConnectionType {
 }
 
 /// Impact of an insight
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InsightImpact {
     Minor,
     Moderate,

@@ -9,7 +9,7 @@ pub struct GenerationalGc {
     /// Old generation
     pub old_gen: OldGeneration,
     /// Global configuration
-    config: HeapConfig,
+    pub config: HeapConfig,
     /// GC statistics
     stats: GcStats,
     /// Whether GC is enabled
@@ -166,7 +166,7 @@ pub struct G1Collector {
     /// Young regions
     young_regions: Vec<usize>,
     /// Old regions
-    old_regions: Vec<usize>,
+    pub old_regions: Vec<usize>,
     /// Humongous regions (for large objects)
     humongous_regions: Vec<usize>,
     /// Configuration
@@ -271,7 +271,7 @@ impl GarbageCollector for G1Collector {
 pub struct ShenandoahCollector {
     inner: GenerationalGc,
     /// Brooks pointer for concurrent forwarding
-    use_brooks_pointer: bool,
+    pub use_brooks_pointer: bool,
 }
 
 impl ShenandoahCollector {
@@ -316,7 +316,7 @@ impl Default for ShenandoahCollector {
 pub struct Zgc {
     inner: GenerationalGc,
     /// Colored pointers
-    use_colored_pointers: bool,
+    pub use_colored_pointers: bool,
 }
 
 impl Zgc {

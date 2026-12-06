@@ -718,7 +718,7 @@ impl LlvmModule {
 /// LLVM IR builder
 pub struct LlvmIrBuilder {
     /// Current function
-    current_function: Option<String>,
+    pub current_function: Option<String>,
     /// Current block
     current_block: Option<String>,
     /// Value names

@@ -462,7 +462,6 @@ enum LexerState {
     Normal,
     String,
     Char,
-    Comment,
     BlockComment,
 }
 
@@ -753,10 +752,6 @@ impl<'a> Lexer<'a> {
             }
             LexerState::Char => {
                 self.lex_char(start_location)?;
-            }
-            LexerState::Comment => {
-                // Should not happen
-                self.state = LexerState::Normal;
             }
             LexerState::BlockComment => {
                 self.lex_block_comment(start_location)?;

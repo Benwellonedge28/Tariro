@@ -158,7 +158,7 @@ impl AAWOPMEngine {
             .project_management_methodologies_rag_db
             .get("agile_scrum_kanban_principles_and_practices")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for project management: '{}'",
                 pmm.chars().take(100).collect::<String>()
             );
@@ -167,7 +167,7 @@ impl AAWOPMEngine {
             .workflow_automation_patterns_rag_db
             .get("business_process_modeling_notation_bpmn_standards")
         {
-            format!(
+            let _ = format!(
                 "RAG knowledge for workflow automation: '{}'",
                 wap.chars().take(100).collect::<String>()
             );
@@ -289,7 +289,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Autonomous Advanced Workflow Orchestration & Project Management (RAG-Driven) Demonstration ---");
 
     let aawopm_engine = AAWOPMEngine::new();

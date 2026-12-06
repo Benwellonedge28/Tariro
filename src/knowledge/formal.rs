@@ -324,7 +324,7 @@ pub enum Severity {
 /// Simple theorem prover
 pub struct TheoremProver {
     /// Type system
-    type_system: TypeSystem,
+    pub type_system: TypeSystem,
 
     /// Proven theorems
     theorems: Vec<Theorem>,
@@ -606,6 +606,11 @@ impl FormalVerifier {
     }
 
     /// Get type system
+    /// Mutable access to the type system
+    pub fn type_system_mut(&mut self) -> &mut TypeSystem {
+        &mut self.type_system
+    }
+
     pub fn type_system(&self) -> &TypeSystem {
         &self.type_system
     }

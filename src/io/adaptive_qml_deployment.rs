@@ -194,7 +194,7 @@ mod tests {
     }
 }
 
-fn main() {
+pub fn run_demo() {
     println!("\n--- Adaptive Quantum Machine Learning (QML) Model Deployment Demonstration ---");
 
     let manager = QMLDeploymentManager::new();

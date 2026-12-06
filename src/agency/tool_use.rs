@@ -744,7 +744,7 @@ mod tests {
 
     #[test]
     fn test_tool_registration() {
-        let mut engine = ToolUseEngine::new();
+        let engine = ToolUseEngine::new();
 
         let tool = engine.get_tool("calculator");
         assert!(tool.is_some());

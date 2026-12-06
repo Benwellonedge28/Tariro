@@ -139,7 +139,7 @@ pub struct DatabaseService {
     #[cfg(feature = "database")]
     db: Option<Database>,
     /// The documents that are kept when there is no storage backend.
-    memory: std::sync::Mutex<MemoryStore>,
+    pub memory: std::sync::Mutex<MemoryStore>,
 }
 
 impl DatabaseService {
@@ -426,117 +426,69 @@ impl DatabaseService {
 #[cfg(all(test, feature = "database"))]
 mod tests {
     use super::*;
-    use crate::prelude::*;
-    use async_trait::async_trait;
-    use mongodb::bson::doc;
-    use tariro_sdk::entities::Goal;
+    use tariro_sdk::entities::{Goal, GoalPriority, GoalStatus};
 
-    const TEST_DB_URI: &str = "mongodb://localhost:27017";
-    const TEST_DB_NAME: &str = "tariro_test_db";
+    /// The CRUD paths are exercised against the in-memory backend, so the
+    /// tests do not need a MongoDB server. The storage backend itself is
+    /// exercised by the deployment and integration workflows.
+    fn setup_test_db() -> DatabaseService {
+        DatabaseService::new_in_memory()
+    }
 
-    // Helper to get a clean database for testing
-    async fn setup_test_db() -> DatabaseService {
-        let db_service = DatabaseService::new(TEST_DB_URI, TEST_DB_NAME)
-            .await
-            .unwrap();
-        // Clean up previous test data
-        db_service.db.drop(None).await.unwrap();
-        DatabaseService::new(TEST_DB_URI, TEST_DB_NAME)
-            .await
-            .unwrap()
+    fn goal(title: &str, priority: GoalPriority) -> Goal {
+        Goal::new(
+            title.to_string(),
+            "A goal for testing database CRUD.".to_string(),
+            priority,
+        )
     }
 
     #[tokio::test]
     async fn test_database_connection() {
-        let db_service = setup_test_db().await;
-        assert!(!db_service.db.name().is_empty());
+        let db_service = setup_test_db();
+        // The in-memory store starts empty and is usable straight away.
+        assert!(db_service.memory.lock().unwrap().is_empty());
     }
 
     #[tokio::test]
     async fn test_create_and_read_goal() {
-        let db_service = setup_test_db().await;
-        let mut new_goal = Goal {
-            id: None,
-            title: "Test Goal".to_string(),
-            description: Some("A goal for testing database CRUD.".to_string()),
-            domain: Some("personal".to_string()),
-            priority: tariro_sdk::entities::GoalPriority::Medium,
-            status: tariro_sdk::entities::GoalStatus::Active,
-            progress_pct: Some(0.0),
-            target_date: None,
-            resources_linked: None,
-            sub_tasks: None,
-            tariro_notes: None,
-        };
+        let db_service = setup_test_db();
+        let mut new_goal = goal("Test Goal", GoalPriority::Medium);
 
         let goal_id = db_service.create(&mut new_goal).await.unwrap();
         assert!(!goal_id.is_empty());
-        assert_eq!(new_goal.id, Some(goal_id.clone())); // Ensure ID is set in the entity
+        assert_eq!(new_goal.id, goal_id.clone()); // Ensure ID is set in the entity
 
         let fetched_goal = db_service.read::<Goal>(&goal_id).await.unwrap().unwrap();
         assert_eq!(fetched_goal.title, "Test Goal");
-        assert_eq!(fetched_goal.id, Some(goal_id.clone()));
+        assert_eq!(fetched_goal.id, goal_id.clone());
     }
 
     #[tokio::test]
     async fn test_update_goal() {
-        let db_service = setup_test_db().await;
-        let mut new_goal = Goal {
-            id: None,
-            title: "Goal to Update".to_string(),
-            description: None,
-            domain: None,
-            priority: tariro_sdk::entities::GoalPriority::Low,
-            status: tariro_sdk::entities::GoalStatus::Active,
-            progress_pct: Some(0.0),
-            target_date: None,
-            resources_linked: None,
-            sub_tasks: None,
-            tariro_notes: None,
-        };
+        let db_service = setup_test_db();
+        let mut new_goal = goal("Goal to Update", GoalPriority::Low);
         let goal_id = db_service.create(&mut new_goal).await.unwrap();
 
-        let updated_goal = Goal {
-            id: Some(goal_id.clone()), // ID must be set for update
-            title: "Updated Goal Title".to_string(),
-            description: Some("New description.".to_string()),
-            domain: Some("professional".to_string()),
-            priority: tariro_sdk::entities::GoalPriority::High,
-            status: tariro_sdk::entities::GoalStatus::InProgress,
-            progress_pct: Some(50.0),
-            target_date: None,
-            resources_linked: None,
-            sub_tasks: None,
-            tariro_notes: None,
-        };
+        let mut updated_goal = goal("Updated Goal Title", GoalPriority::High);
+        updated_goal.id = goal_id.clone(); // ID must be set for update
+        updated_goal.description = "New description.".to_string();
+        updated_goal.status = GoalStatus::Suspended;
+        updated_goal.metrics.progress = 50.0;
 
         db_service.update(&goal_id, &updated_goal).await.unwrap();
 
         let fetched_goal = db_service.read::<Goal>(&goal_id).await.unwrap().unwrap();
         assert_eq!(fetched_goal.title, "Updated Goal Title");
-        assert_eq!(
-            fetched_goal.description,
-            Some("New description.".to_string())
-        );
-        assert_eq!(fetched_goal.progress_pct, Some(50.0));
+        assert_eq!(fetched_goal.description, "New description.".to_string());
+        assert_eq!(fetched_goal.status, GoalStatus::Suspended);
+        assert_eq!(fetched_goal.metrics.progress, 50.0);
     }
 
     #[tokio::test]
     async fn test_delete_goal() {
-        let db_service = setup_test_db().await;
-        let mut new_goal = Goal {
-            id: None,
-            title: "Goal to Delete".to_string(),
-            description: None,
-            domain: None,
-            priority: tariro_sdk::entities::GoalPriority::Low,
-            status: tariro_sdk::entities::GoalStatus::Active,
-            progress_pct: Some(0.0),
-            target_date: None,
-            resources_linked: None,
-            sub_tasks: None,
-            tariro_notes: None,
-        };
+        let db_service = setup_test_db();
+        let mut new_goal = goal("Goal to Delete", GoalPriority::Low);
         let goal_id = db_service.create(&mut new_goal).await.unwrap();
 
         db_service.delete::<Goal>(&goal_id).await.unwrap();
@@ -546,33 +498,9 @@ mod tests {
 
     #[tokio::test]
     async fn test_list_goals() {
-        let db_service = setup_test_db().await;
-        let mut goal1 = Goal {
-            id: None,
-            title: "List Goal 1".to_string(),
-            description: None,
-            domain: None,
-            priority: tariro_sdk::entities::GoalPriority::Medium,
-            status: tariro_sdk::entities::GoalStatus::Active,
-            progress_pct: Some(0.0),
-            target_date: None,
-            resources_linked: None,
-            sub_tasks: None,
-            tariro_notes: None,
-        };
-        let mut goal2 = Goal {
-            id: None,
-            title: "List Goal 2".to_string(),
-            description: None,
-            domain: None,
-            priority: tariro_sdk::entities::GoalPriority::Medium,
-            status: tariro_sdk::entities::GoalStatus::Active,
-            progress_pct: Some(0.0),
-            target_date: None,
-            resources_linked: None,
-            sub_tasks: None,
-            tariro_notes: None,
-        };
+        let db_service = setup_test_db();
+        let mut goal1 = goal("List Goal 1", GoalPriority::Medium);
+        let mut goal2 = goal("List Goal 2", GoalPriority::Medium);
         db_service.create(&mut goal1).await.unwrap();
         db_service.create(&mut goal2).await.unwrap();
 

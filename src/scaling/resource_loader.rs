@@ -197,7 +197,7 @@ pub struct ResourceAwareLoader {
     memory_budget: u64,
 
     /// CPU budget (cores as f32)
-    cpu_budget: f32,
+    pub cpu_budget: f32,
 
     /// Memory currently used
     memory_used: u64,

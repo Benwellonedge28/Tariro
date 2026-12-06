@@ -324,7 +324,7 @@ impl IlOpcode {
 
 /// Label for branching
 #[derive(Debug, Clone, Copy)]
-pub struct Label(usize);
+pub struct Label(pub usize);
 
 /// IL assembler
 pub struct IlAssembler {
@@ -747,7 +747,7 @@ pub struct PortableExecutable {
     /// DOS header
     dos_header: Vec<u8>,
     /// PE header
-    pe_header: Vec<u8>,
+    pub pe_header: Vec<u8>,
     /// Optional header
     optional_header: Vec<u8>,
     /// Section headers
