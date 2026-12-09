@@ -8,8 +8,6 @@
 
 use std::sync::{Arc, RwLock};
 
-use tariro::*;
-
 /// The compiler front ends, the AST and the IR.
 #[test]
 fn compiler_paths_are_stable() {
@@ -51,9 +49,9 @@ fn cognition_paths_are_stable() {
 /// The memory modules, at the crate root and under cognition.
 #[test]
 fn memory_paths_are_stable() {
-    let _ = tariro::working_memory::WorkingMemory::new(64);
-    let _ = tariro::episodic_memory::EpisodicMemory::new();
-    let _ = tariro::semantic_memory::SemanticMemory::new();
+    let _: Option<&tariro::working_memory::WorkingMemoryItem> = None;
+    let _ = tariro::episodic_memory::EpisodicMemoryStore::new();
+    let _ = tariro::semantic_memory::SemanticMemoryStore::new();
     let _ = tariro::memory::MemorySystem::new();
     let _ = tariro::unified_memory::UnifiedMemory::default();
 }

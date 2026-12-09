@@ -122,7 +122,6 @@ fn test_module_exports() {
     // Verify key modules are exported
     use tariro::executive_function::{ExecutiveFunction, GoalManager};
     use tariro::metacognition::SelfModelCalibrator;
-    use tariro::prelude::*;
 
     // Verify constructors work
     let _exec = ExecutiveFunction::new();

@@ -1125,7 +1125,7 @@ pub struct JITContext {
     /// Compiled functions
     pub compiled: HashMap<String, *const Function>,
     /// Code cache
-    code_cache: Vec<Vec<u8>>,
+    pub code_cache: Vec<Vec<u8>>,
 }
 
 impl JITContext {

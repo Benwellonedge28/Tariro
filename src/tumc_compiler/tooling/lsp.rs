@@ -7,7 +7,7 @@ use std::collections::HashMap;
 /// LSP server for IDE integration
 pub struct LspServer {
     pub port: u16,
-    connections: Vec<LspConnection>,
+    pub connections: Vec<LspConnection>,
 }
 
 #[derive(Debug, Clone)]

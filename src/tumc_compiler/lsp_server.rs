@@ -1161,7 +1161,7 @@ impl std::error::Error for LspError {}
 
 // ==================== Logger ====================
 
-struct LspLogger {
+pub struct LspLogger {
     requests: usize,
     pub errors: usize,
 }

@@ -674,7 +674,7 @@ pub struct ConceptRelation {
 /// Semantic parser
 pub struct SemanticParser {
     pub ontologies: HashMap<String, OntologyConcept>,
-    frame_templates: HashMap<String, FrameTemplate>,
+    pub frame_templates: HashMap<String, FrameTemplate>,
 }
 
 #[derive(Debug, Clone)]
@@ -875,7 +875,7 @@ pub enum ImplicatureType {
 /// Pragmatic analyzer
 pub struct PragmaticAnalyzer {
     pub context_window: Duration,
-    shared_knowledge: HashMap<String, String>,
+    pub shared_knowledge: HashMap<String, String>,
 }
 
 impl PragmaticAnalyzer {
@@ -1437,7 +1437,7 @@ pub struct DeepLanguageUnderstanding {
     generator: TextGenerator,
 
     // Configuration
-    config: LanguageConfig,
+    pub config: LanguageConfig,
 
     // Context
     conversation_history: VecDeque<Utterance>,

@@ -211,7 +211,7 @@ pub struct Debugger {
     watchpoints: Vec<Watchpoint>,
     state: DebuggerState,
     dwarf_info: Option<dwarf::DwarfInfo>,
-    source_map: HashMap<String, SourceFile>,
+    pub source_map: HashMap<String, SourceFile>,
 }
 
 #[derive(Debug, Clone)]

@@ -50,8 +50,8 @@ pub enum DynamicValue {
 pub struct PartialEvaluator {
     static_env: HashMap<ValueId, StaticValue>,
     pub dynamic_env: HashMap<ValueId, DynamicValue>,
-    inline_threshold: usize,
-    max_depth: usize,
+    pub inline_threshold: usize,
+    pub max_depth: usize,
 }
 
 impl PartialEvaluator {

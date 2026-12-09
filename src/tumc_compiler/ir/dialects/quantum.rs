@@ -364,7 +364,7 @@ impl Default for QuantumDialect {
 }
 
 // Random for quantum measurement
-mod rand {
+pub mod rand {
     pub struct Random;
 
     impl Default for Random {

@@ -884,7 +884,7 @@ impl MCTSPlanner {
         current
     }
 
-    fn expand<'a>(&self, node: &'a MCTSNode) -> &'a MCTSNode {
+    pub fn expand<'a>(&self, node: &'a MCTSNode) -> &'a MCTSNode {
         if node.is_terminal(&Goal::new(GoalType::Achievement)) {
             return node;
         }

@@ -90,7 +90,7 @@ impl QuantumSecurityManager {
 #[derive(Debug, Clone)]
 pub struct QuantumSafeChannel {
     pub peer: String,
-    established: DateTime<Utc>,
+    pub established: DateTime<Utc>,
 }
 
 impl QuantumSafeChannel {

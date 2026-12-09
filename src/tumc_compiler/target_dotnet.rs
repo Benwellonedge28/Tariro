@@ -749,7 +749,7 @@ pub struct PortableExecutable {
     /// PE header
     pub pe_header: Vec<u8>,
     /// Optional header
-    optional_header: Vec<u8>,
+    pub optional_header: Vec<u8>,
     /// Section headers
     sections: Vec<SectionHeader>,
     /// Section data

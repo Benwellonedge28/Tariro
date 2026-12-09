@@ -15,7 +15,7 @@ pub struct GenerationalGc {
     /// Whether GC is enabled
     enabled: bool,
     /// Current GC generation
-    current_gen: usize,
+    pub current_gen: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -170,7 +170,7 @@ pub struct G1Collector {
     /// Humongous regions (for large objects)
     humongous_regions: Vec<usize>,
     /// Configuration
-    config: HeapConfig,
+    pub config: HeapConfig,
     /// Statistics
     stats: GcStats,
     /// Enable flag

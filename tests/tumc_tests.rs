@@ -546,10 +546,11 @@ mod tests {
             };
 
             let expr = ast::Expr::new_identifier("x");
-            let mut bindings = macro_system::TokenBindings::new();
 
-            assert!(matcher.matches(&expr, &mut bindings));
-            assert!(bindings.has_binding("x"));
+            let bindings = matcher.match_tokens(&[expr]);
+
+            assert!(bindings.is_some());
+            assert!(bindings.unwrap().has_binding("x"));
         }
 
         #[test]

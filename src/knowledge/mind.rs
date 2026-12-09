@@ -669,6 +669,7 @@ mod tests {
         let query = Query::new().with_subject(EntityId::new("A"));
 
         let result = mind.query(query);
+        assert!(result.deductions.is_empty());
         assert_eq!(mind.stats.queries_processed.load(Ordering::Relaxed), 1);
     }
 

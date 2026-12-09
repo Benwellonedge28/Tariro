@@ -223,8 +223,8 @@ pub enum GoToken {
 pub struct GoLexer {
     source: String,
     pub pos: usize,
-    line: usize,
-    column: usize,
+    pub line: usize,
+    pub column: usize,
 }
 
 impl GoLexer {

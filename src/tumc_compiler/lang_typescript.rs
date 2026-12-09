@@ -264,8 +264,8 @@ pub enum TsToken {
 pub struct TypeScriptLexer {
     source: String,
     pub pos: usize,
-    line: usize,
-    column: usize,
+    pub line: usize,
+    pub column: usize,
 }
 
 impl TypeScriptLexer {

@@ -155,13 +155,13 @@ pub struct Channel<T> {
 }
 
 /// Channel state
-struct ChannelState<T> {
+pub struct ChannelState<T> {
     /// Queue
     queue: Mutex<VecDeque<T>>,
     /// Senders count
     pub senders: Mutex<usize>,
     /// Receivers count
-    receivers: Mutex<usize>,
+    pub receivers: Mutex<usize>,
     /// Closed flag
     closed: Mutex<bool>,
     /// Notifier
@@ -370,7 +370,7 @@ impl ThreadPool {
 }
 
 /// Worker thread
-struct Worker {
+pub struct Worker {
     pub handle: JoinHandle<()>,
 }
 

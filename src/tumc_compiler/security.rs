@@ -352,7 +352,7 @@ impl SyscallFilter {
 /// Sandbox guard
 pub struct SandboxGuard<'a> {
     pub sandbox: &'a Sandbox,
-    start_time: std::time::Instant,
+    pub start_time: std::time::Instant,
 }
 
 impl<'a> Drop for SandboxGuard<'a> {

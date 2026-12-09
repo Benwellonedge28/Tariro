@@ -462,7 +462,7 @@ pub enum Instruction {
 pub struct NativeCodegen {
     target: Target,
     pub functions: HashMap<String, NativeFunction>,
-    current_func: Option<String>,
+    pub current_func: Option<String>,
     next_vreg: u16,
     label_counter: usize,
 }

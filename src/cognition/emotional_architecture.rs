@@ -649,7 +649,7 @@ impl EmotionRegulator {
 pub struct EmpathyEngine {
     pub perspective_taking: bool,
     emotional_contagion: f32,
-    compassionate_threshold: f32,
+    pub compassionate_threshold: f32,
 }
 
 impl EmpathyEngine {

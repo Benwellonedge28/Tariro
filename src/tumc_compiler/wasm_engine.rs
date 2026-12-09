@@ -365,7 +365,7 @@ pub struct WasmEngine {
 }
 
 #[derive(Debug, Clone)]
-struct ControlFrame {
+pub struct ControlFrame {
     pub start: usize,
     pub end: usize,
     pub block_type: WasmBlockType,

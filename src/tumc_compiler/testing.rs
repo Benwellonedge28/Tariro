@@ -167,7 +167,7 @@ pub struct TestRunner {
     /// Registered suites
     suites: HashMap<String, TestSuite>,
     /// Results
-    results: Vec<TestResult>,
+    pub results: Vec<TestResult>,
 }
 
 impl Default for TestRunner {

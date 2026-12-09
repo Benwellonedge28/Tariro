@@ -702,7 +702,7 @@ pub struct DwarfGenerator {
     /// String table
     strings: HashMap<String, u64>,
     /// Next abbreviation code
-    next_abbrev_code: u64,
+    pub next_abbrev_code: u64,
     /// Output buffer
     buffers: HashMap<DwarfSection, Vec<u8>>,
 }

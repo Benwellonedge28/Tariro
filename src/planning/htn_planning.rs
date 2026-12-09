@@ -263,7 +263,7 @@ pub struct HTNPlanner {
 #[derive(Debug, Clone, Default)]
 pub struct PlanCache {
     pub plans: HashMap<String, Vec<HTNPlan>>,
-    state_cache: HashMap<String, WorldState>,
+    pub state_cache: HashMap<String, WorldState>,
 }
 
 #[derive(Debug, Clone)]
@@ -311,7 +311,7 @@ pub struct PlannerStats {
 // ============================================================================
 
 #[derive(Clone)]
-struct PlanningState {
+pub struct PlanningState {
     state: WorldState,
     tasks: VecDeque<NetworkTask>,
     plan: Vec<PlanAction>,

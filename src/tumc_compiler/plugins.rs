@@ -501,6 +501,7 @@ mod tests {
         assert_eq!(manager.state, ManagerState::Uninitialized);
     }
 
+    #[test]
     fn test_extension_point() {
         struct TestExtension;
         impl ExtensionPoint for TestExtension {

@@ -354,7 +354,7 @@ pub struct WorkingMemoryStats {
 
 #[derive(Clone)]
 pub struct PrioritizedItem {
-    item: WorkingMemoryItem,
+    pub item: WorkingMemoryItem,
     priority: f32,
 }
 

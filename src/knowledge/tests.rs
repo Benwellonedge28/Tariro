@@ -217,7 +217,7 @@ mod reasoning_tests {
                 .with_confidence(Probability::certain()),
         );
 
-        assert_eq!(engine.stats().rules_fired, 0);
+        assert_eq!(engine.stats().rules_fired.load(Ordering::Relaxed), 0);
     }
 
     #[test]
@@ -338,6 +338,8 @@ mod logic_tests {
 #[cfg(test)]
 mod causal_tests {
     use super::super::causal::*;
+    use super::super::knowledge_graph::KnowledgeGraph;
+    use std::sync::{Arc, RwLock};
 
     fn model() -> StructuralCausalModel {
         let mut model = StructuralCausalModel::new();
@@ -407,11 +409,14 @@ mod causal_tests {
 
     #[test]
     fn test_counterfactual_reasoning() {
-        let engine = CausalReasoningEngine::new(model());
+        let kb = Arc::new(RwLock::new(KnowledgeGraph::new()));
+        let mut engine = CausalReasoningEngine::new(kb);
+        engine.build_scm();
 
+        // The empty graph has no causal structure, so the pair resolves to nothing.
         let effect = engine.compute_causal_effect("X", "Y");
-        assert!(effect.is_none() || effect.is_some());
-        assert!(engine.identify_confounders("X", "Y").len() <= 2);
+        assert!(effect.is_none());
+        assert!(engine.identify_confounders("X", "Y").is_empty());
     }
 }
 
@@ -506,7 +511,7 @@ mod formal_tests {
     fn test_invariant_creation() {
         let invariant = Invariant::new(
             "type_of_x".to_string(),
-            InvariantCondition::AlwaysTrue("TypeOfX".to_string()),
+            InvariantCondition::NeverNegative("TypeOfX".to_string()),
         );
 
         assert_eq!(invariant.name, "type_of_x");

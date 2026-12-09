@@ -106,10 +106,10 @@ pub struct Compiler {
     target_platform: TargetPlatform,
 
     /// Symbol table
-    symbol_table: HashMap<String, Symbol>,
+    pub symbol_table: HashMap<String, Symbol>,
 
     /// Type context
-    type_context: TypeContext,
+    pub type_context: TypeContext,
 
     /// Optimization level
     optimization_level: OptimizationLevel,
@@ -291,10 +291,10 @@ pub struct TypeContext {
     pub scope_level: u32,
 
     /// Available types
-    types: HashMap<String, Type>,
+    pub types: HashMap<String, Type>,
 
     /// Function signatures
-    functions: HashMap<String, FunctionSignature>,
+    pub functions: HashMap<String, FunctionSignature>,
 }
 
 /// Function signature

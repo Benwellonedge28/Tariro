@@ -227,7 +227,7 @@ pub struct TieredJit {
     /// Baseline compiler
     pub baseline: BaselineCompiler,
     /// Optimizing compiler
-    optimizing: OptimizingCompiler,
+    pub optimizing: OptimizingCompiler,
     /// Current tier per function
     tiers: HashMap<String, CompilationTier>,
 }

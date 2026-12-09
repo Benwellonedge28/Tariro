@@ -274,6 +274,7 @@ mod tests {
     use super::*;
     use crate::autonomy::policy_engine::{AutonomyLevel, AutonomyPolicy};
     use crate::database::DatabaseService;
+    use crate::telemetry::TelemetryLogEntry;
     use std::sync::Arc;
     use tokio::sync::mpsc;
 
@@ -348,12 +349,12 @@ mod tests {
         assert_eq!(policy.autonomy_level, AutonomyLevel::FullAuto);
 
         let event_approved = rx.recv().await.unwrap();
-        match event_approved {
+        match event_approved.event {
             TelemetryEvent::AdminCommandCompleted { status, .. } => assert_eq!(status, "approved"),
             _ => panic!("Expected AdminCommandCompleted event"),
         }
         let event_autonomy_changed = rx.recv().await.unwrap();
-        match event_autonomy_changed {
+        match event_autonomy_changed.event {
             TelemetryEvent::AutonomyLevelChanged {
                 affected_domain,
                 old_autonomy_level,

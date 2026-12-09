@@ -204,11 +204,11 @@ pub struct BuildCache {
 }
 
 #[derive(Debug, Clone)]
-struct CacheEntry {
+pub struct CacheEntry {
     pub fingerprint: u64,
-    output: PathBuf,
-    compile_time: Duration,
-    exit_code: i32,
+    pub output: PathBuf,
+    pub compile_time: Duration,
+    pub exit_code: i32,
 }
 
 /// Build context
@@ -290,9 +290,9 @@ pub struct BuildDriver {
     /// Compilation queue
     pub queue: Arc<RwLock<Vec<BuildUnit>>>,
     /// Active compilations
-    active: Arc<RwLock<HashSet<BuildUnit>>>,
+    pub active: Arc<RwLock<HashSet<BuildUnit>>>,
     /// Results
-    results: Arc<RwLock<Vec<BuildResult>>>,
+    pub results: Arc<RwLock<Vec<BuildResult>>>,
 }
 
 /// Build result

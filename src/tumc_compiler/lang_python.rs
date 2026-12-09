@@ -97,7 +97,7 @@ pub struct PythonParser {
     /// Indentation stack
     pub indent_stack: Vec<usize>,
     /// Source lines for error reporting
-    source_lines: Vec<String>,
+    pub source_lines: Vec<String>,
 }
 
 /// Python token types
@@ -1356,9 +1356,9 @@ pub struct PythonLexer {
     /// Current position
     pub pos: usize,
     /// Line number
-    line: usize,
+    pub line: usize,
     /// Column number
-    column: usize,
+    pub column: usize,
 }
 
 impl PythonLexer {

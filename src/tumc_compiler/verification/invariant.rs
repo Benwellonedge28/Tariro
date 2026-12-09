@@ -379,7 +379,7 @@ impl Default for InvariantDetector {
 }
 
 /// Invariant template
-struct InvariantTemplate {
+pub struct InvariantTemplate {
     pub pattern: String,
     extract: fn(&Instruction) -> Option<Invariant>,
 }

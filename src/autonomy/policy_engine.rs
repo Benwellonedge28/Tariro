@@ -401,6 +401,7 @@ mod tests {
     use super::*;
     use crate::config::AGIConfig;
     use crate::database::DatabaseService;
+    use crate::telemetry::TelemetryLogEntry;
     use std::sync::Arc;
     use tokio::sync::mpsc;
 

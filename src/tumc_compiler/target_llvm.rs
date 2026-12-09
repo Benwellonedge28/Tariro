@@ -728,7 +728,7 @@ pub struct LlvmIrBuilder {
     /// Basic blocks
     blocks: HashMap<String, Vec<LlvmInstruction>>,
     /// Pending instructions (for later processing)
-    pending: Vec<String>,
+    pub pending: Vec<String>,
 }
 
 impl LlvmIrBuilder {

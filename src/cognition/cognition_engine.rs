@@ -172,7 +172,7 @@ pub struct CognitionEngine {
     state: CognitiveState,
 
     /// Cognitive cycles
-    cycles: VecDeque<CognitiveCycle>,
+    pub cycles: VecDeque<CognitiveCycle>,
 
     /// Statistics
     stats: CognitionStats,

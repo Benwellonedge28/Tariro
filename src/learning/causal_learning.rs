@@ -135,7 +135,7 @@ pub struct CausalLearner {
     pub statistical_tests: HashMap<String, StatisticalTest>,
 
     // Conditional independence tests
-    ci_tests: Vec<ConditionalIndependenceTest>,
+    pub ci_tests: Vec<ConditionalIndependenceTest>,
 
     // Learned structure
     skeleton: Skeleton,

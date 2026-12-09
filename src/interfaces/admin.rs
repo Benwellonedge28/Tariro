@@ -186,7 +186,7 @@ mod tests {
     async fn test_execute_admin_command_update_config() {
         let (tx, mut rx) = mpsc::channel(10);
         let telemetry_logger = TelemetryLogger::with_sender(tx);
-        let mut config = AGIConfig::default();
+        let config = AGIConfig::default();
         let mut admin_service = AdminService::new(config.clone(), telemetry_logger);
 
         let command = AdminCommand {

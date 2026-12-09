@@ -100,8 +100,8 @@ pub enum EffectType {
 pub struct CognitiveReasoningEngine {
     pub max_depth: usize,
     reasoning_cache: HashMap<String, Vec<ReasoningStep>>,
-    causal_graphs: HashMap<String, CausalGraph>,
-    problem_history: VecDeque<DecomposedProblem>,
+    pub causal_graphs: HashMap<String, CausalGraph>,
+    pub problem_history: VecDeque<DecomposedProblem>,
 }
 
 impl CognitiveReasoningEngine {

@@ -216,7 +216,7 @@ pub struct FederatedProtocol {
     pub sync_frequency_s: u32,
 
     /// Configuration
-    config: FederatedConfig,
+    pub config: FederatedConfig,
 }
 
 /// Federated configuration

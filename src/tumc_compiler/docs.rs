@@ -14,7 +14,7 @@ pub struct DocGenerator {
     /// Include source code
     pub include_source: bool,
     /// Highlight syntax
-    highlight_syntax: bool,
+    pub highlight_syntax: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -24,13 +24,13 @@
 //! ```
 
 use std::process;
-use tariro::{TariroAGI, POCO_REAF, TUMC_NAME, VERSION};
+use tariro::{TariroAGI, POCO_REAF, VERSION};
 use tracing::{error, info, Level};
 use tracing_subscriber::FmtSubscriber;
 
 /// Initialize logging with tracing
 fn init_logging() {
-    let subscriber = FmtSubscriber::builder()
+    FmtSubscriber::builder()
         .with_max_level(Level::INFO)
         .with_target(false)
         .with_thread_ids(false)
@@ -41,6 +41,16 @@ fn init_logging() {
 
 /// Main entry point for Tariro AGI
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "-h" || a == "--help") {
+        print_usage();
+        return;
+    }
+    if args.iter().any(|a| a == "-v" || a == "--version") {
+        println!("{}", VERSION);
+        return;
+    }
+
     // Initialize logging
     init_logging();
 
@@ -55,9 +65,9 @@ fn main() {
     let mut agi = TariroAGI::new();
 
     // Initialize the complete system
-    if let Err(e) = std::panic::catch_unwind(|| {
+    if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         agi.initialize();
-    }) {
+    })) {
         error!("Failed to initialize Tariro AGI: {:?}", e);
         eprintln!("ERROR: Failed to initialize Tariro AGI system");
         process::exit(1);
@@ -135,9 +145,13 @@ fn run_demonstration(agi: &mut TariroAGI) {
     // 7. Unified status
     info!("\n[7] Unified System Status:");
     let unified_status = agi.get_unified_status();
-    info!("  Intent Queue Size: {}", unified_status.intent_queue_size);
-    info!("  Active Processes: {}", unified_status.active_processes);
-    info!("  Memory Usage: {} MB", unified_status.memory_usage_mb);
+    info!("  Version: {}", unified_status.version);
+    info!("  Uptime (milliseconds): {}", unified_status.uptime_mts);
+    info!("  Components: {}", unified_status.components.len());
+    info!(
+        "  Compilations Completed: {}",
+        unified_status.metrics.compilations_completed
+    );
 }
 
 /// Display usage information

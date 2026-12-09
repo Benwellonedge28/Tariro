@@ -707,22 +707,22 @@ pub enum VoiceType {
 pub struct PerceptualProcessing {
     // Processors for each modality
     pub visual_processor: VisualProcessor,
-    auditory_processor: AuditoryProcessor,
-    textual_processor: TextualProcessor,
+    pub auditory_processor: AuditoryProcessor,
+    pub textual_processor: TextualProcessor,
 
     // Cross-modal integration
-    cross_modal_integrator: CrossModalIntegrator,
+    pub cross_modal_integrator: CrossModalIntegrator,
 
     // Attention and saliency
     attention_controller: AttentionController,
-    saliency_detector: SaliencyDetector,
+    pub saliency_detector: SaliencyDetector,
 
     // Memory and context
     perceptual_memory: PerceptualMemory,
     context_buffer: ContextBuffer,
 
     // Configuration
-    config: PerceptualConfig,
+    pub config: PerceptualConfig,
 }
 
 /// Visual processing pipeline
@@ -731,7 +731,7 @@ pub struct VisualProcessor {
     mid_level: MidLevelExtractor,
     high_level: HighLevelExtractor,
     pub object_tracker: ObjectTracker,
-    scene_classifier: SceneClassifier,
+    pub scene_classifier: SceneClassifier,
 }
 
 /// Auditory processing pipeline
@@ -739,7 +739,7 @@ pub struct AuditoryProcessor {
     spectral_analyzer: SpectralAnalyzer,
     speech_recognizer: SpeechRecognizer,
     pub speaker_analyzer: SpeakerAnalyzer,
-    sound_classifier: SoundClassifier,
+    pub sound_classifier: SoundClassifier,
 }
 
 /// Textual processing pipeline
@@ -753,14 +753,14 @@ pub struct TextualProcessor {
 /// Cross-modal integration system
 pub struct CrossModalIntegrator {
     pub temporal_aligner: TemporalAligner,
-    semantic_binding: SemanticBinder,
-    complementary_fusion: ComplementaryFusion,
+    pub semantic_binding: SemanticBinder,
+    pub complementary_fusion: ComplementaryFusion,
 }
 
 /// Attention controller for perceptual focus
 pub struct AttentionController {
     pub bottom_up_weights: Vec<f32>,
-    top_down_weights: Vec<f32>,
+    pub top_down_weights: Vec<f32>,
     current_focus: Option<AttentionFocus>,
     attention_history: VecDeque<AttentionSnapshot>,
 }
@@ -768,8 +768,8 @@ pub struct AttentionController {
 /// Saliency detection system
 pub struct SaliencyDetector {
     pub itti_model: IttiSaliency,
-    spectral_saliency: SpectralSaliency,
-    motion_saliency: MotionSaliency,
+    pub spectral_saliency: SpectralSaliency,
+    pub motion_saliency: MotionSaliency,
 }
 
 /// Perceptual memory for short-term storage
@@ -826,7 +826,7 @@ impl Default for PerceptualConfig {
 /// Low-level visual feature extraction
 pub struct LowLevelExtractor {
     pub edge_threshold: f32,
-    corner_threshold: f32,
+    pub corner_threshold: f32,
     histogram_bins: usize,
 }
 
@@ -917,7 +917,7 @@ impl LowLevelExtractor {
 /// Mid-level visual feature extraction
 pub struct MidLevelExtractor {
     pub region_threshold: f32,
-    surface_estimation_enabled: bool,
+    pub surface_estimation_enabled: bool,
 }
 
 impl MidLevelExtractor {
@@ -987,8 +987,8 @@ impl MidLevelExtractor {
 /// High-level visual feature extraction
 pub struct HighLevelExtractor {
     pub object_detection_enabled: bool,
-    scene_classification_enabled: bool,
-    action_recognition_enabled: bool,
+    pub scene_classification_enabled: bool,
+    pub action_recognition_enabled: bool,
 }
 
 impl HighLevelExtractor {
@@ -1301,19 +1301,19 @@ impl SpectralAnalyzer {
 /// Speech recognition system
 pub struct SpeechRecognizer {
     pub language_model: Option<LanguageModel>,
-    acoustic_model: Option<AcousticModel>,
+    pub acoustic_model: Option<AcousticModel>,
 }
 
 #[derive(Debug, Clone)]
 pub struct LanguageModel {
     pub vocab_size: usize,
-    ngram_order: usize,
+    pub ngram_order: usize,
 }
 
 #[derive(Debug, Clone)]
 pub struct AcousticModel {
     pub hidden_units: usize,
-    input_dim: usize,
+    pub input_dim: usize,
 }
 
 impl SpeechRecognizer {
@@ -1922,7 +1922,7 @@ impl AttentionController {
 /// Itti-style saliency model
 pub struct IttiSaliency {
     pub scales: Vec<usize>,
-    center_surround_levels: usize,
+    pub center_surround_levels: usize,
 }
 
 impl IttiSaliency {
